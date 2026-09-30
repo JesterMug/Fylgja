@@ -11,8 +11,19 @@
 		6CB4ACB73068EA5100A8998A /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 6CB4ACB63068EA5100A8998A /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		6C76E9C4306D0906000C2282 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6C1B5FCD30648EA700A332AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6C1B5FD430648EA700A332AA;
+			remoteInfo = Fylgja;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		6C1B5FD530648EA700A332AA /* Fylgja.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fylgja.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6C76E9C0306D0906000C2282 /* FylgjaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FylgjaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -34,6 +45,11 @@
 			path = Fylgja;
 			sourceTree = "<group>";
 		};
+		6C76E9C1306D0906000C2282 /* FylgjaTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FylgjaTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,6 +62,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6C76E9BD306D0906000C2282 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -53,6 +76,7 @@
 			isa = PBXGroup;
 			children = (
 				6C1B5FD730648EA700A332AA /* Fylgja */,
+				6C76E9C1306D0906000C2282 /* FylgjaTests */,
 				6C1B5FD630648EA700A332AA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -62,6 +86,7 @@
 			isa = PBXGroup;
 			children = (
 				6C1B5FD530648EA700A332AA /* Fylgja.app */,
+				6C76E9C0306D0906000C2282 /* FylgjaTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -93,6 +118,29 @@
 			productReference = 6C1B5FD530648EA700A332AA /* Fylgja.app */;
 			productType = "com.apple.product-type.application";
 		};
+		6C76E9BF306D0906000C2282 /* FylgjaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6C76E9C6306D0906000C2282 /* Build configuration list for PBXNativeTarget "FylgjaTests" */;
+			buildPhases = (
+				6C76E9BC306D0906000C2282 /* Sources */,
+				6C76E9BD306D0906000C2282 /* Frameworks */,
+				6C76E9BE306D0906000C2282 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6C76E9C5306D0906000C2282 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6C76E9C1306D0906000C2282 /* FylgjaTests */,
+			);
+			name = FylgjaTests;
+			packageProductDependencies = (
+			);
+			productName = FylgjaTests;
+			productReference = 6C76E9C0306D0906000C2282 /* FylgjaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -105,6 +153,10 @@
 				TargetAttributes = {
 					6C1B5FD430648EA700A332AA = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					6C76E9BF306D0906000C2282 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = 6C1B5FD430648EA700A332AA;
 					};
 				};
 			};
@@ -126,12 +178,20 @@
 			projectRoot = "";
 			targets = (
 				6C1B5FD430648EA700A332AA /* Fylgja */,
+				6C76E9BF306D0906000C2282 /* FylgjaTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		6C1B5FD330648EA700A332AA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6C76E9BE306D0906000C2282 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -148,7 +208,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6C76E9BC306D0906000C2282 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6C76E9C5306D0906000C2282 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6C1B5FD430648EA700A332AA /* Fylgja */;
+			targetProxy = 6C76E9C4306D0906000C2282 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		6C1B5FDE30648EA800A332AA /* Debug */ = {
@@ -360,6 +435,58 @@
 			};
 			name = Release;
 		};
+		6C76E9C7306D0906000C2282 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U9WPST4RF7;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jestermug.FylgjaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Fylgja.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Fylgja";
+			};
+			name = Debug;
+		};
+		6C76E9C8306D0906000C2282 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U9WPST4RF7;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jestermug.FylgjaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Fylgja.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Fylgja";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -377,6 +504,15 @@
 			buildConfigurations = (
 				6C1B5FE130648EA800A332AA /* Debug */,
 				6C1B5FE230648EA800A332AA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6C76E9C6306D0906000C2282 /* Build configuration list for PBXNativeTarget "FylgjaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6C76E9C7306D0906000C2282 /* Debug */,
+				6C76E9C8306D0906000C2282 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
