@@ -6,13 +6,42 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct RootView: View {
-    var body: some View {
-        Text("Hello, World!")
-    }
+	@Query private var profiles: [PlayerProfile]
+	var body: some View {
+		TabView {
+			Tab("Status", systemImage: "gauge.with.needle") {
+				NavigationStack {
+					StatusView()
+				}
+			}
+			Tab("Quests", systemImage: "target") {
+				NavigationStack {
+					QuestsTodayView()
+				}
+			}
+			Tab("Skills", systemImage: "square.2.layers.3d") {
+				NavigationStack {
+					SkillsView()
+				}
+			}
+			Tab("Log", systemImage: "fork.knife") {
+				NavigationStack {
+					DayLogView()
+				}
+			}
+		}
+		.fullScreenCover(isPresented: Binding(get: {profiles.isEmpty}, set: { _ in })) {
+			NavigationStack {
+				ColdOpenView()
+			}
+		}
+	}
 }
 
 #Preview {
-    RootView()
+	RootView()
+		.modelContainer(for: [PlayerProfile.self, Achievement.self, AssessmentResult.self, FoodEntry.self, FoodItem.self, Quest.self, Skill.self, StatState.self, XPEvent.self])
 }

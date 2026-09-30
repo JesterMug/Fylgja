@@ -27,11 +27,10 @@ final class PlayerProfile {
 		set { rankRaw = newValue.rawValue }
 	}
 		
-	init(createdAt: Date = .now, name: String?) {
+	init(createdAt: Date = .now) {
 		self.id = UUID()
 		self.awakeningDate = nil
 		self.createdAt = createdAt
-		self.name = name
 		self.rankRaw = Rank.E.rawValue
 	}
 }

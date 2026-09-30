@@ -14,5 +14,6 @@ struct FylgjaApp: App {
         WindowGroup {
             RootView()
         }
+		.modelContainer(for: [PlayerProfile.self, Achievement.self, AssessmentResult.self, FoodEntry.self, FoodItem.self, Quest.self, Skill.self, StatState.self, XPEvent.self])
     }
 }
