@@ -9,7 +9,6 @@ import SwiftUI
 
 struct ColdOpenView: View {
 	@ScaledMetric private var glyphSize = 48
-	let health: any HealthDataProviding
 	
 	var body: some View {
 		VStack {
@@ -41,7 +40,7 @@ struct ColdOpenView: View {
 		}
 		.safeAreaInset(edge: .bottom) {
 			NavigationLink {
-				HealthAccessView(health: health)
+				HealthAccessView()
 			} label: {
 				Text("Begin").frame(maxWidth: .infinity)
 			}

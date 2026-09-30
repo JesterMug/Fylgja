@@ -31,7 +31,7 @@ struct HealthAccessView: View {
 	@Environment(\.modelContext) private var context
 	@State private var isRequesting = false
 	@State private var errorMessage: String?
-	let health: any HealthDataProviding
+	@Environment(ProgressionStore.self) private var store
 	
 	var body: some View {
 		List {
@@ -62,9 +62,9 @@ struct HealthAccessView: View {
 					Task {
 						isRequesting = true
 						do {
-							try await health.requestAuthorization()
+							try await store.health.requestAuthorization()
 							try PlayerSetup.createIfNeeded(in: context)
-							
+							await store.sync()
 						} catch {
 							errorMessage = error.localizedDescription
 						}

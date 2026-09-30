@@ -8,6 +8,7 @@
 import Testing
 @testable import Fylgja
 
+@MainActor
 struct LevelCurveTests {
 
     @Test func firstLevelCosts120() async throws {

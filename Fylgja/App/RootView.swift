@@ -10,7 +10,8 @@ import SwiftData
 
 struct RootView: View {
 	@Query private var profiles: [PlayerProfile]
-	private let health: any HealthDataProviding = HealthKitProvider()
+	@Environment(ProgressionStore.self) private var store
+	@Environment(\.scenePhase) private var scenePhase
 	
 	var body: some View {
 		TabView {
@@ -37,7 +38,14 @@ struct RootView: View {
 		}
 		.fullScreenCover(isPresented: Binding(get: {profiles.isEmpty}, set: { _ in })) {
 			NavigationStack {
-				ColdOpenView(health: health)
+				ColdOpenView()
+			}
+		}
+		.onChange(of: scenePhase, initial: true) { _, phase in
+			if phase == .active {
+				Task {
+					await store.sync()
+				}
 			}
 		}
 	}
