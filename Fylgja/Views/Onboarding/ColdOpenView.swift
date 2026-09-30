@@ -59,7 +59,3 @@ struct ColdOpenView: View {
 		}
 	}
 }
-
-#Preview {
-	ColdOpenView()
-}
