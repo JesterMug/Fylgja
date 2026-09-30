@@ -1,0 +1,85 @@
+//
+//  HealthAccessView.swift
+//  Fylgja
+//
+//  Created by JesterMug on 29/9/2026.
+//
+
+import SwiftUI
+import SwiftData
+
+private struct HealthRow: View {
+	let title: String
+	let feeds: String
+	let symbol: String
+	
+	var body: some View {
+		Label {
+			VStack(alignment: .leading) {
+				Text(title)
+				Text(feeds)
+					.font(.subheadline)
+					.foregroundStyle(.secondary)
+			}
+		} icon: {
+			Image(systemName: symbol)
+		}.accessibilityElement(children: .combine)
+	}
+}
+
+struct HealthAccessView: View {
+	@Environment(\.modelContext) private var context
+	@State private var isRequesting = false
+	@State private var errorMessage: String?
+	let health: any HealthDataProviding
+	
+	var body: some View {
+		List {
+			Section {
+				HealthRow(title: "Workouts", feeds: "Strength and Agility", symbol: "figure.run")
+				HealthRow(title: "Heart rate variability", feeds: "Vitality", symbol: "waveform.path.ecg")
+				HealthRow(title: "Resting heart rate", feeds: "Vitality", symbol: "heart.fill")
+				HealthRow(title: "Sleep", feeds: "Vitality", symbol: "bed.double.fill")
+				HealthRow(title: "Mindful minutes", feeds: "Vitality", symbol: "brain.head.profile")
+			} footer: {
+				VStack(alignment: .leading) {
+					Text("Read only. Nothing is written back to Health, and none of it leaves your phone.")
+						.font(.subheadline)
+						.foregroundStyle(.secondary)
+					
+					if let errorMessage {
+						Text(errorMessage)
+							.font(.subheadline)
+					}
+				}
+			}
+		}
+		.navigationTitle("What the System reads")
+		.navigationBarTitleDisplayMode(.large)
+		.safeAreaInset(edge: .bottom) {
+			VStack {
+				Button {
+					Task {
+						isRequesting = true
+						do {
+							try await health.requestAuthorization()
+							try PlayerSetup.createIfNeeded(in: context)
+							
+						} catch {
+							errorMessage = error.localizedDescription
+						}
+						
+						isRequesting = false
+					}
+				} label: {
+					Text("Continue").frame(maxWidth: .infinity)
+				}
+				.buttonStyle(.glassProminent)
+				.tint(.accentFill)
+				.controlSize(.large)
+				.padding()
+				.disabled(isRequesting)
+			}
+		}
+	}
+}

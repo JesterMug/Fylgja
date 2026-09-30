@@ -6,11 +6,10 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct ColdOpenView: View {
-	@Environment(\.modelContext) private var context
 	@ScaledMetric private var glyphSize = 48
+	let health: any HealthDataProviding
 	
 	var body: some View {
 		VStack {
@@ -41,21 +40,15 @@ struct ColdOpenView: View {
 			Spacer()
 		}
 		.safeAreaInset(edge: .bottom) {
-			Button { begin() } label: {
+			NavigationLink {
+				HealthAccessView(health: health)
+			} label: {
 				Text("Begin").frame(maxWidth: .infinity)
 			}
 			.buttonStyle(.glassProminent)
 			.tint(.accentFill)
 			.controlSize(.large)
 			.padding()
-		}
-	}
-	
-	func begin() {
-		do {
-			try PlayerSetup.createIfNeeded(in: context)
-		} catch {
-			print(error)
 		}
 	}
 }

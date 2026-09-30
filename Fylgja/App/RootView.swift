@@ -10,6 +10,8 @@ import SwiftData
 
 struct RootView: View {
 	@Query private var profiles: [PlayerProfile]
+	private let health: any HealthDataProviding = HealthKitProvider()
+	
 	var body: some View {
 		TabView {
 			Tab("Status", systemImage: "gauge.with.needle") {
@@ -35,7 +37,7 @@ struct RootView: View {
 		}
 		.fullScreenCover(isPresented: Binding(get: {profiles.isEmpty}, set: { _ in })) {
 			NavigationStack {
-				ColdOpenView()
+				ColdOpenView(health: health)
 			}
 		}
 	}
@@ -43,5 +45,5 @@ struct RootView: View {
 
 #Preview {
 	RootView()
-		.modelContainer(for: [PlayerProfile.self, Achievement.self, AssessmentResult.self, FoodEntry.self, FoodItem.self, Quest.self, Skill.self, StatState.self, XPEvent.self])
+		.modelContainer(for: [PlayerProfile.self, Achievement.self, AssessmentResult.self, FoodEntry.self, FoodItem.self, Quest.self, Skill.self, StatState.self, XPEvent.self], inMemory: true)
 }

@@ -8,8 +8,14 @@
 import Foundation
 import HealthKit
 
-enum HealthKitError: Error {
+enum HealthKitError: LocalizedError {
 	case unavailable
+	
+	var errorDescription: String? {
+		switch self {
+		case .unavailable: "Health Data is not available on this device."
+		}
+	}
 }
 
 final class HealthKitProvider: HealthDataProviding {
