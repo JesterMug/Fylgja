@@ -39,7 +39,7 @@ final class HealthKitProvider: HealthDataProviding {
 	}
 	
 	func newSamples(since anchors: [String : Data]) async throws -> HealthUpdate {
-		let window = HKQuery.predicateForSamples(withStart: Calendar.current.date(byAdding: .month, value: -12, to: .now), end: nil)
+		let window = HKQuery.predicateForSamples(withStart: Calendar.current.date(byAdding: .year, value: -10, to: .now), end: nil)
 		var samples: [HealthSample] = []
 		var newAnchors = anchors
 		

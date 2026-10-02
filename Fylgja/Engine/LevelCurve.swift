@@ -21,4 +21,20 @@ enum LevelCurve {
 		}
 		return level
 	}
+	
+	static func progress(forTotal xp: Int) -> LevelProgress {
+		var level = 1
+		var remaining = max(xp, 0)
+		while remaining >= xpToNext(from: level) {
+			remaining -= xpToNext(from: level)
+			level += 1
+		}
+		return LevelProgress(level: level, into: remaining, needed: xpToNext(from: level))
+	}
+}
+
+struct LevelProgress {
+	let level: Int
+	let into: Int	// XP earned in current ievel
+	let needed: Int	// XP the current level costs
 }
