@@ -14,6 +14,10 @@ import SwiftData
 struct ProgressionStoreTests {
 	
 	struct FakeHealthProvider: HealthDataProviding {
+		
+		var recovery = RecoverySummary(averageHRV: nil, averageRHR: nil)
+		func recoverySummary(days: Int) async throws -> RecoverySummary { recovery }
+		
 		let samples: [HealthSample]
 		func requestAuthorization() async throws {}
 		func newSamples(since anchors: [String: Data]) async throws -> HealthUpdate {

@@ -112,6 +112,19 @@ final class HealthKitProvider: HealthDataProviding {
 		[]
 	}
 	
+	func recoverySummary(days: Int) async throws -> RecoverySummary {
+		let start = Calendar.current.date(byAdding: .day, value: -days, to: .now)
+		let window = HKQuery.predicateForSamples(withStart: start, end: .now)
+		
+		let hrvQuery = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.heartRateVariabilitySDNN), predicate: window), options: .discreteAverage)
+		let hrv = try await hrvQuery.result(for: store)?.averageQuantity()?.doubleValue(for: .secondUnit(with: .milli))
+		
+		let rhrQuery = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.restingHeartRate), predicate: window), options: .discreteAverage)
+		let rhr = try await rhrQuery.result(for: store)?.averageQuantity()?.doubleValue(for: .count().unitDivided(by: .minute()))
+		
+		return RecoverySummary(averageHRV: hrv, averageRHR: rhr)
+	}
+	
 	private func fetch<S: HKSample>(
 		_ predicate: HKSamplePredicate<S>,
 		key: String,

@@ -17,6 +17,8 @@ final class ProgressionStore {
 	private(set) var totalXP: Int = 0
 	private(set) var isSyncing: Bool = false
 	private(set) var lastSyncError: String?
+	private(set) var stats: [StatKey: Int]  = [:]
+	private var recovery = RecoverySummary(averageHRV: nil, averageRHR: nil)
 	
 	var level: Int {
 		LevelCurve.level(forTotal: totalXP)
@@ -41,6 +43,7 @@ final class ProgressionStore {
 				context.insert(event)
 			}
 			profile.healthAnchors = update.anchors
+			recovery = (try? await health.recoverySummary(days: 28)) ?? recovery
 			try context.save()
 			lastSyncError = nil
 		} catch {
@@ -52,5 +55,6 @@ final class ProgressionStore {
 	func refresh() {
 		let events = (try? context.fetch(FetchDescriptor<XPEvent>())) ?? []
 		totalXP = events.reduce(0) { $0 + $1.value }
+		stats = StatCalculator.values(events: events, recovery: recovery, now: .now)
 	}
 }
