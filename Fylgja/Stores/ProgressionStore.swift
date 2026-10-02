@@ -44,8 +44,8 @@ final class ProgressionStore {
 			}
 			profile.healthAnchors = update.anchors
 			recovery = (try? await health.recoverySummary(days: 28)) ?? recovery
-			refresh()
-			profile.rank = RankEvaluator.rank(level: level, stats: stats)
+			try applyProgress(to: profile)
+			
 			try context.save()
 			lastSyncError = nil
 		} catch {
@@ -58,5 +58,17 @@ final class ProgressionStore {
 		let events = (try? context.fetch(FetchDescriptor<XPEvent>())) ?? []
 		totalXP = events.reduce(0) { $0 + $1.value }
 		stats = StatCalculator.values(events: events, recovery: recovery, now: .now)
+	}
+	
+	private func applyProgress(to profile: PlayerProfile) throws {
+		refresh()
+		
+		let states = try context.fetch(FetchDescriptor<StatState>())
+		for state in states {
+			if let value = stats[state.key] {
+				state.updateStatPeak(value: Double(value))
+			}
+		}
+		profile.rank = RankEvaluator.rank(level: level, stats: stats)
 	}
 }
