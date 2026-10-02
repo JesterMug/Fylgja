@@ -44,6 +44,8 @@ final class ProgressionStore {
 			}
 			profile.healthAnchors = update.anchors
 			recovery = (try? await health.recoverySummary(days: 28)) ?? recovery
+			refresh()
+			profile.rank = RankEvaluator.rank(level: level, stats: stats)
 			try context.save()
 			lastSyncError = nil
 		} catch {
