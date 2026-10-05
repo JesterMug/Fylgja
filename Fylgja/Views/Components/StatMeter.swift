@@ -26,9 +26,7 @@ struct StatMeter: View {
 				Text("–")
 					.font(.title.bold())
 					.foregroundStyle(.secondary)
-				Text("No recovery data yet")
-					.font(.caption)
-					.foregroundStyle(.secondary)
+				ProgressView(value: 0, total: 99)
 			}
 		}
 		.padding()

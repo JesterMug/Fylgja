@@ -9,13 +9,28 @@ import SwiftUI
 
 struct RankGlyph: View {
 	let rank: Rank
-	@ScaledMetric private var size = 56
+	@ScaledMetric private var size = 71
 	
 	var body: some View {
 		Text(rank.rawValue)
-			.font(.title.bold().monospaced())
+			.font(.system(size: 30).bold().monospaced())
 			.frame(width: size, height: size)
-			.overlay(Circle().strokeBorder(Color.accentColor, lineWidth: 3))
+			.overlay(
+				Image(systemName: "hexagon")
+					.resizable()
+					.frame(width: size/1.61, height: (size*(136/120.66))/1.61)
+					.foregroundColor(.accentColor)
+					.fontWeight(.light)
+					.symbolEffect(.rotate.byLayer, options: .nonRepeating)
+			)
+			.overlay(
+				Image(systemName: "hexagon")
+					.resizable()
+					.frame(width: size, height: size*(136/120.66))
+					.foregroundColor(.accentColor)
+					.fontWeight(.thin)
+					.symbolEffect(.rotate.counterClockwise.byLayer, options: .nonRepeating)
+			)
 			.accessibilityLabel("Rank \(rank.rawValue)")
 	}
 }

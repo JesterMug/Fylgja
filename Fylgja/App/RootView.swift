@@ -30,7 +30,7 @@ struct RootView: View {
 					SkillsView()
 				}
 			}
-			Tab("Log", systemImage: "fork.knife") {
+			Tab("Log", systemImage: "barcode") {
 				NavigationStack {
 					DayLogView()
 				}
@@ -49,9 +49,4 @@ struct RootView: View {
 			}
 		}
 	}
-}
-
-#Preview {
-	RootView()
-		.modelContainer(for: [PlayerProfile.self, Achievement.self, AssessmentResult.self, FoodEntry.self, FoodItem.self, Quest.self, Skill.self, StatState.self, XPEvent.self], inMemory: true)
 }
