@@ -12,6 +12,8 @@ enum XPAwarder {
 	static let kcalPerMinuteForFullIntensity = 8.0
 	static let sleepMinutesPerXP = 10.0
 	static let mindfulXPPerMinute = 1.0
+	static let pillarDayXP = 20
+	static let nightClosesAtHour = 12
 	
 	static func events(for samples: [HealthSample], existing: Set<String>) -> [XPEvent] {
 		var seen = existing
@@ -34,15 +36,11 @@ enum XPAwarder {
 				xp = Int((minutes * workoutXpPerMinute * intensity).rounded())
 				stat = WorkoutCategory.stat(for: sample.workoutType)
 				source = .workout
-			case .sleep:
-				xp = Int((minutes / sleepMinutesPerXP).rounded())
-				stat = .vit
-				source = .sleep
 			case .mindful:
 				xp = Int((minutes * mindfulXPPerMinute).rounded())
 				stat = .vit
 				source = .mindful
-			case .hrv, .restingHeartRate:
+			case .sleep:
 				continue
 			}
 			guard xp > 0 else { continue }
@@ -50,5 +48,42 @@ enum XPAwarder {
 			seen.insert(id)
 		}
 		return events
+	}
+	
+	static func nightEvents(for days: [DailySignal], existing: Set<String>,
+							now: Date = .now, calendar: Calendar = .current) -> [XPEvent] {
+		var events: [XPEvent] = []
+		for signal in days {
+			guard let minutes = signal.sleepMinutes, isClosed(signal.day, now: now, calendar: calendar) else { continue }
+			let id = "sleep-" + dayKey(signal.day, calendar: calendar)
+			let xp = Int((minutes / sleepMinutesPerXP).rounded())
+			guard xp > 0, !existing.contains(id) else { continue }
+			events.append(XPEvent(sourceID: id, timestamp: calendar.startOfDay(for: signal.day),
+								  source: .sleep, value: xp, statKey: .vit))
+		}
+		return events
+	}
+	
+	static func pillarEvents(for inputs: [DayInput], existing: Set<String>,
+							 calendar: Calendar = .current) -> [XPEvent] {
+		var events: [XPEvent] = []
+		for input in inputs where input.pillars >= 2 {
+			let id = "pillars-" + dayKey(input.day, calendar: calendar)
+			guard !existing.contains(id) else { continue }
+			events.append(XPEvent(sourceID: id, timestamp: calendar.startOfDay(for: input.day),
+								  source: .consistency, value: pillarDayXP, statKey: .will))
+		}
+		return events
+	}
+
+	static func dayKey(_ date: Date, calendar: Calendar) -> String {
+		let parts = calendar.dateComponents([.year, .month, .day], from: date)
+		return String(format: "%04ld-%02ld-%02ld", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+	}
+
+	private static func isClosed(_ day: Date, now: Date, calendar: Calendar) -> Bool {
+		let start = calendar.startOfDay(for: day)
+		guard let closes = calendar.date(bySettingHour: nightClosesAtHour, minute: 0, second: 0, of: start) else { return false }
+		return now >= closes
 	}
 }

@@ -14,6 +14,7 @@ final class DemoHealthProvider: HealthDataProviding {
 	
 	static let demoHRV: Double = 52.0
 	static let demoRHR: Double = 58.0
+	static let quietDays = 120..<141
 	
 	private let seed: UInt64
 	private let now: Date
@@ -58,7 +59,7 @@ final class DemoHealthProvider: HealthDataProviding {
 		while day < end {
 			let weekday = calendar.component(.weekday, from: day)
 			let age = calendar.dateComponents([.day], from: day, to: end).day ?? 0
-			let quiet = (120..<141).contains(age)
+			let quiet = Self.quietDays.contains(age)
 			
 			if !quiet {
 				switch weekday {
@@ -71,6 +72,7 @@ final class DemoHealthProvider: HealthDataProviding {
 							minutes: minutes,
 							type: .traditionalStrengthTraining,
 							kcalPerMinute: Double.random(in: 5.5...7.0, using: &rng),
+							heartRate: 112...128, peakHeartRate: 150...165,
 							rng: &rng
 						)
 					)
@@ -84,6 +86,7 @@ final class DemoHealthProvider: HealthDataProviding {
 							minutes: minutes,
 							type: .running,
 							kcalPerMinute: Double.random(in: 8.0...10.0, using: &rng),
+							heartRate: 146...162, peakHeartRate: 172...184, speed: 2.6...3.2,
 							rng: &rng
 						)
 					)
@@ -97,6 +100,7 @@ final class DemoHealthProvider: HealthDataProviding {
 							minutes: minutes,
 							type: .functionalStrengthTraining,
 							kcalPerMinute: Double.random(in: 5.5...7.0, using: &rng),
+							heartRate: 115...132, peakHeartRate: 152...168,
 							rng: &rng
 						)
 					)
@@ -110,6 +114,7 @@ final class DemoHealthProvider: HealthDataProviding {
 							minutes: minutes,
 							type: .cycling,
 							kcalPerMinute: Double.random(in: 7.0...9.0, using: &rng),
+							heartRate: 128...144, peakHeartRate: 155...170, speed: 6.0...7.6,
 							rng: &rng
 						)
 					)
@@ -148,29 +153,65 @@ final class DemoHealthProvider: HealthDataProviding {
 		return samples.sorted { $0.start < $1.start }
 	}
 	
-	func recoverySummary(days: Int) async throws -> RecoverySummary {
-		RecoverySummary(averageHRV: DemoHealthProvider.demoHRV, averageRHR: DemoHealthProvider.demoRHR)
+	func days(from start: Date, to end: Date) async throws -> [HealthDay] {
+		let samples = try await history(months: Self.demoMonths)
+		let today = calendar.startOfDay(for: now)
+		guard let first = calendar.date(byAdding: .month, value: -Self.demoMonths, to: today) else { return [] }
+		let total = Double(calendar.dateComponents([.day], from: first, to: today).day ?? 1)
+
+		var hrv: [Date: Double] = [:]
+		var restingHeartRate: [Date: Double] = [:]
+		var steps: [Date: Double] = [:]
+		var vo2Max: [Date: Double] = [:]
+
+		var day = first
+		while day < today {
+			let index = calendar.dateComponents([.day], from: first, to: day).day ?? 0
+			let age = Int(total) - index
+			let quiet = Self.quietDays.contains(age)
+			var rng = SeededGenerator(seed: seed &* 1_000_003 &+ UInt64(index))
+
+			let hrvRange: ClosedRange<Double> = quiet ? -10.0 ... -2.0 : -8.0 ... 8.0
+			let restingRange: ClosedRange<Double> = quiet ? 2.0 ... 6.0 : -2.0 ... 3.0
+			let stepRange: ClosedRange<Double> = quiet ? 2_500 ... 5_000 : 5_500 ... 12_500
+			hrv[day] = Self.demoHRV + Double.random(in: hrvRange, using: &rng)
+			restingHeartRate[day] = Self.demoRHR + Double.random(in: restingRange, using: &rng)
+			steps[day] = Double.random(in: stepRange, using: &rng).rounded()
+			if !quiet && calendar.component(.weekday, from: day) == 7 {
+				vo2Max[day] = 41 + 5 * Double(index) / total + Double.random(in: -0.6...0.6, using: &rng)
+			}
+
+			guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+			day = next
+		}
+
+		let firstDay = calendar.startOfDay(for: start)
+		return HealthDayBuilder.days(
+			asleep: samples.filter { $0.kind == .sleep }.map { DateInterval(start: $0.start, end: $0.end) },
+			mindful: samples.filter { $0.kind == .mindful }.map { DateInterval(start: $0.start, end: $0.end) },
+			hrv: hrv, restingHeartRate: restingHeartRate, steps: steps, vo2Max: vo2Max,
+			calendar: calendar
+		).filter { $0.day >= firstDay && $0.day <= end }
 	}
-	
+		
 	// MARK: - Sample Helpers
 	
-	private func workout(on day: Date, hour: Int, minutes: Double, type: HKWorkoutActivityType, kcalPerMinute: Double, rng: inout SeededGenerator) -> HealthSample {
+	private func workout(on day: Date, hour: Int, minutes: Double, type: HKWorkoutActivityType, kcalPerMinute: Double, heartRate: ClosedRange<Double>, peakHeartRate: ClosedRange<Double>, speed: ClosedRange<Double>? = nil, rng: inout SeededGenerator) -> HealthSample {
 		let end = time(hour, on: day)
-		return HealthSample(id: UUID(using: &rng), kind: .workout, start: end.addingTimeInterval(-minutes * 60), end: end, value: minutes * kcalPerMinute, workoutType: type.rawValue)
+		let average = Double.random(in: heartRate, using: &rng)
+		let peak = Double.random(in: peakHeartRate, using: &rng)
+		let distance = speed.map { Double.random(in: $0, using: &rng) * minutes * 60 }
+		return HealthSample(id: UUID(using: &rng), kind: .workout, start: end.addingTimeInterval(-minutes * 60), end: end, value: minutes * kcalPerMinute, workoutType: type.rawValue, averageHeartRate: average.rounded(), maxHeartRate: peak.rounded(), distance: distance)
 	}
-	
+
 	private func sleep(endingOn day: Date, wakeHour: Int, minutes: Double, rng: inout SeededGenerator) -> HealthSample {
 		let end = time(wakeHour, on: day)
-		return HealthSample(id: UUID(using: &rng), kind: .sleep,
-							start: end.addingTimeInterval(-minutes * 60), end: end,
-							value: minutes, workoutType: nil)
+		return HealthSample(id: UUID(using: &rng), kind: .sleep, start: end.addingTimeInterval(-minutes * 60), end: end, value: minutes, workoutType: nil)
 	}
 	
 	private func mindful(on day: Date, hour: Int, minutes: Double, rng: inout SeededGenerator) -> HealthSample {
 		let end = time(hour, on: day)
-		return HealthSample(id: UUID(using: &rng), kind: .mindful,
-							start: end.addingTimeInterval(-minutes * 60), end: end,
-							value: minutes, workoutType: nil)
+		return HealthSample(id: UUID(using: &rng), kind: .mindful, start: end.addingTimeInterval(-minutes * 60), end: end, value: minutes, workoutType: nil)
 	}
 	
 	private func time(_ hour: Int, on day: Date) -> Date {

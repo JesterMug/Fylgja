@@ -18,19 +18,32 @@ final class PlayerProfile {
 	var createdAt: Date
 	var awakeningDate: Date?
 	var healthAnchors: [String: Data] = [:]
-	var rankRaw: String
+	var rankRaw: String?
+	var previousRankRaw: String?
+	var rankChangedAt: Date?
 	var name: String?
-	var demoMode: Bool = false
+	// When the daily Health signals were last read
+	var signalsThrough: Date?
+	var dateOfBirth: Date?
 	
-	var rank: Rank {
-		get { Rank( rawValue: rankRaw ) ?? .E }
-		set { rankRaw = newValue.rawValue }
+	var rank: Rank? {
+		rankRaw.flatMap(Rank.init(rawValue:))
 	}
-		
+
+	var previousRank: Rank? {
+		previousRankRaw.flatMap(Rank.init(rawValue:))
+	}
+
 	init(createdAt: Date = .now) {
 		self.id = UUID()
 		self.awakeningDate = nil
 		self.createdAt = createdAt
-		self.rankRaw = Rank.E.rawValue
+	}
+	
+	func setRank(_ newRank: Rank?, at date: Date = .now) {
+		guard newRank != rank else { return }
+		previousRankRaw = rankRaw
+		rankRaw = newRank?.rawValue
+		rankChangedAt = date
 	}
 }

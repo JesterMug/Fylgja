@@ -13,18 +13,18 @@ final class StatState {
 	@Attribute(.unique) var keyRaw: String
 	private(set) var allTimePeak: Double
 	var lastQualifyingInput: Date?
-	var baseline: Double?
-	var baselineSetAt: Date?
-	
+	var value: Double = 0
+	var computedThrough: Date?
+
 	var key: StatKey {
-		get { StatKey(rawValue: keyRaw) ?? .str }
+		StatKey(rawValue: keyRaw) ?? .str
 	}
-	
+
 	init(key: StatKey) {
 		self.keyRaw = key.rawValue
 		self.allTimePeak = 0
 	}
-	
+
 	func updateStatPeak(value: Double) {
 		allTimePeak = max(allTimePeak, value)
 	}

@@ -40,13 +40,9 @@ struct XPAwarderTests {
 		#expect(event.sourceID == workout.id.uuidString)
 	}
 	
-	@Test func eightHoursSleepGives48Vitality() async throws {
+	@Test func sleepSamplesAreAwardedPerNightNotPerSample() {
 		let sleep = sample(.sleep, minutes: 480)
-		let events = XPAwarder.events(for: [sleep], existing: [])
-		#expect(events.count == 1)
-		let event = try #require(events.first)
-		#expect(event.statKey == .vit)
-		#expect(event.value == 48)
+		#expect(XPAwarder.events(for: [sleep], existing: []).isEmpty)
 	}
 
 	@Test func sameSampleTwiceGivesOneRow() async throws {
@@ -65,24 +61,59 @@ struct XPAwarderTests {
 		#expect(events.isEmpty)
 	}
 
-	@Test func heartRateVariabilityGivesNoXP() {
-		let hrv = sample(.hrv, minutes: 1, value: 55)
-		#expect(XPAwarder.events(for: [hrv], existing: []).isEmpty)
-	}
-
-	@Test func restingHeartRateGivesNoXP() {
-		let restingHeartRate = sample(.restingHeartRate, minutes: 1, value: 58)
-		#expect(XPAwarder.events(for: [restingHeartRate], existing: []).isEmpty)
-	}
-
 	@Test func zeroLengthSampleIsIgnored() {
 		let workout = sample(.workout, minutes: 0, type: HKWorkoutActivityType.running.rawValue)
 		#expect(XPAwarder.events(for: [workout], existing: []).isEmpty)
 	}
 
-	@Test func sleepFragmentWorthZeroXPCreatesNoRow() {
-		let fragment = sample(.sleep, minutes: 4)
-		#expect(XPAwarder.events(for: [fragment], existing: []).isEmpty)
+	// MARK: Nights and pillar days
+
+	let calendar = Calendar(identifier: .gregorian)
+
+	func night(minutes: Double) throws -> DailySignal {
+		let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 7)))
+		return DailySignal(HealthDay(day: day, sleepMinutes: minutes))
+	}
+
+	@Test func eightHourNightGives48XPOnceItCloses() throws {
+		let signal = try night(minutes: 480)
+		let morning = signal.day.addingTimeInterval(9 * 3_600)
+		#expect(XPAwarder.nightEvents(for: [signal], existing: [], now: morning, calendar: calendar).isEmpty)
+
+		let afternoon = signal.day.addingTimeInterval(13 * 3_600)
+		let event = try #require(XPAwarder.nightEvents(for: [signal], existing: [], now: afternoon, calendar: calendar).first)
+		#expect(event.value == 48)
+		#expect(event.statKey == .vit)
+		#expect(event.source == .sleep)
+		#expect(event.sourceID == "sleep-2026-10-07")
+	}
+
+	@Test func nightAlreadyInLedgerGivesNoXP() throws {
+		let signal = try night(minutes: 480)
+		let later = signal.day.addingTimeInterval(2 * 86_400)
+		#expect(XPAwarder.nightEvents(for: [signal], existing: ["sleep-2026-10-07"], now: later, calendar: calendar).isEmpty)
+	}
+
+	@Test func sleepFragmentWorthZeroXPCreatesNoRow() throws {
+		let signal = try night(minutes: 4)
+		let later = signal.day.addingTimeInterval(2 * 86_400)
+		#expect(XPAwarder.nightEvents(for: [signal], existing: [], now: later, calendar: calendar).isEmpty)
+	}
+
+	@Test func twoPillarDayGivesTwentyXPOnce() throws {
+		let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 7)))
+		var pillarDay = DayInput(day: day)
+		pillarDay.pillars = 2
+		var oneOnly = DayInput(day: day.addingTimeInterval(86_400))
+		oneOnly.pillars = 1
+
+		let events = XPAwarder.pillarEvents(for: [pillarDay, oneOnly], existing: [], calendar: calendar)
+		let event = try #require(events.first)
+		#expect(events.count == 1)
+		#expect(event.value == 20)
+		#expect(event.statKey == .will)
+		#expect(event.source == .consistency)
+		#expect(XPAwarder.pillarEvents(for: [pillarDay], existing: [event.sourceID], calendar: calendar).isEmpty)
 	}
 
 	@Test func tenMindfulMinutesGiveTenVitality() throws {

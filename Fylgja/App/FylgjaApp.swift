@@ -10,14 +10,12 @@ import SwiftData
 
 @main
 struct FylgjaApp: App {
-	private let container: ModelContainer
-	@State private var store: ProgressionStore
+	@AppStorage(SettingsKey.demoMode) private var demoMode = false
+	private let app: AppModel
 	
 	init() {
 		do {
-			let container = try ModelContainer(for: PlayerProfile.self, Achievement.self, AssessmentResult.self, FoodEntry.self, FoodItem.self, Quest.self, Skill.self, StatState.self, XPEvent.self)
-			self.container = container
-			_store = State(initialValue: ProgressionStore(context: container.mainContext, health: HealthKitProvider()))
+			app = try AppModel()
 		} catch {
 			fatalError("Could not open the database: \(error)")
 		}
@@ -26,8 +24,9 @@ struct FylgjaApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+				.id(demoMode)
+				.modelContainer(demoMode ? app.demoContainer : app.realContainer)
+				.environment(demoMode ? app.demoStore : app.realStore)
         }
-		.modelContainer(container)
-		.environment(store)
     }
 }

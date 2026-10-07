@@ -15,6 +15,6 @@ struct DayLogView: View {
 		} description: {
 			Text("Scan a barcode to log what you eat.")
 		}
-		.navigationTitle(Text("Today"))
+		.navigationTitle(Text("Log"))
 	}
 }

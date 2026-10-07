@@ -37,10 +37,14 @@ struct HealthAccessView: View {
 		List {
 			Section {
 				HealthRow(title: "Workouts", feeds: "Strength and Agility", symbol: "figure.run")
+				HealthRow(title: "Heart rate and effort in workouts", feeds: "Strength and Agility", symbol: "heart.text.square")
+				HealthRow(title: "Steps", feeds: "Agility", symbol: "figure.walk")
+				HealthRow(title: "VO2 max", feeds: "Agility", symbol: "lungs.fill")
 				HealthRow(title: "Heart rate variability", feeds: "Vitality", symbol: "waveform.path.ecg")
 				HealthRow(title: "Resting heart rate", feeds: "Vitality", symbol: "heart.fill")
 				HealthRow(title: "Sleep", feeds: "Vitality", symbol: "bed.double.fill")
 				HealthRow(title: "Mindful minutes", feeds: "Vitality", symbol: "brain.head.profile")
+				HealthRow(title: "Date of birth", feeds: "Estimates your maximum heart rate", symbol: "calendar")
 			} footer: {
 				VStack(alignment: .leading) {
 					Text("Read only. Nothing is written back to Health, and none of it leaves your phone.")
@@ -61,12 +65,12 @@ struct HealthAccessView: View {
 				Button {
 					Task {
 						isRequesting = true
+						try? await store.health.requestAuthorization()
 						do {
-							try await store.health.requestAuthorization()
 							try PlayerSetup.createIfNeeded(in: context)
 							await store.sync()
 						} catch {
-							errorMessage = error.localizedDescription
+							errorMessage = "Couldn't set up your profile. Try again."
 						}
 						
 						isRequesting = false

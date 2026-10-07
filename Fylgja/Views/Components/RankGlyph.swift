@@ -8,30 +8,53 @@
 import SwiftUI
 
 struct RankGlyph: View {
-	let rank: Rank
-	@ScaledMetric private var size = 71
-	@ScaledMetric(relativeTo: .title) private var letterSize = 30
+	let rank: Rank?
+	@ScaledMetric private var size: CGFloat
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	
+	init(rank: Rank?, size: CGFloat = 60) {
+		self.rank = rank
+		_size = ScaledMetric(wrappedValue: size)
+	}
+	
+	private var ink: AnyShapeStyle {
+		rank == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)
+	}
 	
 	var body: some View {
-		Text(rank.rawValue)
-			.font(.system(size: letterSize).bold().monospaced())
-			.frame(width: size, height: size)
-			.overlay(
-				Image(systemName: "hexagon")
-					.resizable()
-					.frame(width: size/1.61, height: (size*(136/120.66))/1.61)
-					.foregroundStyle(.tint)
-					.fontWeight(.light)
-					.symbolEffect(.rotate.byLayer, options: .nonRepeating)
-			)
-			.overlay(
-				Image(systemName: "hexagon")
-					.resizable()
-					.frame(width: size, height: size*(136/120.66))
-					.foregroundStyle(.tint)
-					.fontWeight(.thin)
-					.symbolEffect(.rotate.counterClockwise.byLayer, options: .nonRepeating)
-			)
-			.accessibilityLabel("Rank \(rank.rawValue)")
+		ZStack {
+			hexagon(filled: true)
+				.frame(width: size * 0.8)
+				.foregroundStyle(Color.cardFill)
+			hexagon(filled: false)
+				.frame(width: size * 0.8)
+				.fontWeight(.light)
+				.foregroundStyle(ink)
+			hexagon(filled: false)
+				.frame(width: size)
+				.fontWeight(.thin)
+				.foregroundStyle(ink)
+				.symbolEffect(.rotate.byLayer, options: .nonRepeating, isActive: rank != nil && !reduceMotion)
+			Text(rank?.rawValue ?? "?")
+				.font(.system(size: size * 0.5, weight: .bold, design: .monospaced))
+				.foregroundStyle(ink)
+		}
+		.frame(width: size, height: size * 1.12)
+		.accessibilityElement()
+		.accessibilityLabel(rank.map { "Rank \($0.rawValue)" } ?? "Unranked")
 	}
+	
+	private func hexagon(filled: Bool) -> some View {
+		Image(systemName: filled ? "hexagon.fill" : "hexagon")
+			.resizable()
+			.scaledToFit()
+	}
+}
+
+#Preview {
+	HStack(spacing: 24) {
+		RankGlyph(rank: .C)
+		RankGlyph(rank: nil, size: 34)
+	}
+	.padding()
 }
