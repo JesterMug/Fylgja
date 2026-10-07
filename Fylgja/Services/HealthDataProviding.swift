@@ -20,6 +20,6 @@ struct HealthUpdate: Sendable {
 }
 
 struct RecoverySummary: Sendable {
-	let averageHRV: Double?
-	let averageRHR: Double?
+	let averageHRV: Double? // ms
+	let averageRHR: Double? // bpm
 }

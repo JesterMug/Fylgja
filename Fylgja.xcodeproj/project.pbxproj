@@ -359,7 +359,6 @@
 				INFOPLIST_FILE = Fylgja/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Fylgja;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Fylgja reads your calendar on this iPhone to place quests in times you're free. Nothing from your calendar is saved or synced.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Fylgja uses the camera to scan food barcodes.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fylgja reads your workouts, sleep, heart-rate variability, resting heart rate and mindful minutes to calculate your four statistics.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -404,7 +403,6 @@
 				INFOPLIST_FILE = Fylgja/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Fylgja;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Fylgja reads your calendar on this iPhone to place quests in times you're free. Nothing from your calendar is saved or synced.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Fylgja uses the camera to scan food barcodes.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fylgja reads your workouts, sleep, heart-rate variability, resting heart rate and mindful minutes to calculate your four statistics.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

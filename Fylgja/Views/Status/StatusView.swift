@@ -11,6 +11,7 @@ import SwiftData
 struct StatusView: View {
 	@Environment(ProgressionStore.self) private var store
 	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+	@ScaledMetric(relativeTo: .largeTitle) private var levelSize = 56
 	@Query private var profiles: [PlayerProfile]
 	
 	private var columns: [GridItem] {
@@ -34,14 +35,15 @@ struct StatusView: View {
 				
 				HStack(alignment: .top, spacing: 16) {
 					RankGlyph(rank: profiles.first?.rank ?? .E)
-					VStack(alignment: .leading, spacing: -8) {
+					VStack(alignment: .leading, spacing: 0) {
 						Text("Level")
 							.font(.caption)
 							.monospaced()
 							.textCase(.uppercase)
-							.accentColor(Color(.systemGray))
+							.foregroundStyle(.secondary)
+							.padding(.bottom, -8)
 						Text("\(progress.level)")
-							.font(.system(size: 56, weight: .bold))
+							.font(.system(size: levelSize, weight: .bold))
 							.contentTransition(.numericText())
 					}
 				}

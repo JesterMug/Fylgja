@@ -43,12 +43,14 @@ final class ProgressionStore {
 				context.insert(event)
 			}
 			profile.healthAnchors = update.anchors
+			// since vit is optional, the missing data shouldn't fail the sync
 			recovery = (try? await health.recoverySummary(days: 28)) ?? recovery
 			try applyProgress(to: profile)
 			
 			try context.save()
 			lastSyncError = nil
 		} catch {
+			context.rollback()
 			lastSyncError = error.localizedDescription
 		}
 		refresh()

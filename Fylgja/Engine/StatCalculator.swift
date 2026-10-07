@@ -8,10 +8,13 @@
 import Foundation
 
 enum StatCalculator {
-	// Placeholders for personal baselines
 	static let windowDays = 28.0
 	static let halfLifeDays = 14.0
-	static let xpScale = 1500.0
+	static let weightedDaysInWindow = halfLifeDays / log(2.0) * (1 - pow(0.5, windowDays / halfLifeDays))
+	static let strReferencePerWeek = 135.0   // strength on 2+ days a week about 2 × 45 min at intensity 0.75
+	static let agiReferencePerWeek = 300.0   // 150 min moderate aerobic a week at intensity 1.0, based on WHO
+	static let sleepTargetPerWeek = 294.0    // 7 h sleep × 7 nights ÷ 10 min per XP
+	// Placeholders for personal baselines
 	static let referenceHRV = 60.0
 	static let referenceRestingHR = 60.0
 	
@@ -22,12 +25,12 @@ enum StatCalculator {
 		}
 		var result: [StatKey: Int] = [:]
 		
-		result[.str] = score(curve(weightedXP(recent, stat: .str, now: now)))
-		result[.agi] = score(curve(weightedXP(recent, stat: .agi, now: now)))
+		result[.str] = score(trainingScore(weekly: weeklyXP(recent, stat: .str, now: now), reference: strReferencePerWeek))
+		result[.agi] = score(trainingScore(weekly: weeklyXP(recent, stat: .agi, now: now), reference: agiReferencePerWeek))
 		
 		var vitParts: [Double] = []
-		let vitXP = weightedXP(recent, stat: .vit, now: now)
-		if vitXP > 0 { vitParts.append(curve(vitXP)) }
+		let vitWeekly = weeklyXP(recent, stat: .vit, now: now)
+		if vitWeekly > 0 { vitParts.append(min(vitWeekly / sleepTargetPerWeek, 1)) }
 		if let hrv = recovery.averageHRV { vitParts.append(min(hrv / referenceHRV, 1)) }
 		if let rhr = recovery.averageRHR, rhr > 0 { vitParts.append(min(referenceRestingHR / rhr, 1)) }
 		if !vitParts.isEmpty {
@@ -54,7 +57,14 @@ enum StatCalculator {
 			.reduce(0) { $0 + Double($1.value) * pow(0.5, daysAgo($1.timestamp, now) / halfLifeDays) }
 	}
 	
-	static func curve(_ xp: Double) -> Double { 1 - exp(-xp / xpScale) }
+	static func weeklyXP(_ events: [XPEvent], stat: StatKey, now: Date) -> Double {
+		weightedXP(events, stat: stat, now: now) * 7 / weightedDaysInWindow
+	}
+	
+	static func trainingScore(weekly: Double, reference: Double) -> Double {
+		1 - pow(0.5, weekly / reference)
+	}
+	
 	static func score(_ fraction: Double) -> Int { Int((fraction * 99).rounded()) }
 
 	static func pillar(for source: XPSource) -> Pillar? {

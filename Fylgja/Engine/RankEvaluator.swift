@@ -31,7 +31,7 @@ enum RankEvaluator {
 		}
 		
 		for key in StatKey.allCases {
-			guard stats[key] ?? 0 >= gate.floor else {
+			guard (stats[key] ?? 0) >= gate.floor else {
 				return false
 			}
 		}
