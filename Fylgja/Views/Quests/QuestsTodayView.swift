@@ -16,5 +16,6 @@ struct QuestsTodayView: View {
 			Text("The System issues new quests each morning.")
 		}
 		.navigationTitle(Text("Quests"))
+		.toolbarTitleDisplayMode(.inlineLarge)
 	}
 }

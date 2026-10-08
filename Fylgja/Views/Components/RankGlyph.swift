@@ -8,33 +8,40 @@
 import SwiftUI
 
 struct RankGlyph: View {
+	enum Tone {
+		case active
+		case muted
+	}
+	
 	let rank: Rank?
+	let tone: Tone
 	@ScaledMetric private var size: CGFloat
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	
-	init(rank: Rank?, size: CGFloat = 60) {
+	init(rank: Rank?, size: CGFloat = 80, tone: Tone = .active) {
 		self.rank = rank
+		self.tone = tone
 		_size = ScaledMetric(wrappedValue: size)
 	}
 	
 	private var ink: AnyShapeStyle {
-		rank == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)
+		rank == nil || tone == .muted ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)
 	}
 	
 	var body: some View {
 		ZStack {
 			hexagon(filled: true)
-				.frame(width: size * 0.8)
+				.frame(width: size * 0.73)
 				.foregroundStyle(Color.cardFill)
 			hexagon(filled: false)
-				.frame(width: size * 0.8)
-				.fontWeight(.light)
+				.frame(width: size * 0.73)
+				.fontWeight(.ultraLight)
 				.foregroundStyle(ink)
 			hexagon(filled: false)
 				.frame(width: size)
 				.fontWeight(.thin)
 				.foregroundStyle(ink)
-				.symbolEffect(.rotate.byLayer, options: .nonRepeating, isActive: rank != nil && !reduceMotion)
+				.symbolEffect(.rotate.byLayer, options: .nonRepeating, isActive: rank != nil && tone == .active && !reduceMotion)
 			Text(rank?.rawValue ?? "?")
 				.font(.system(size: size * 0.5, weight: .bold, design: .monospaced))
 				.foregroundStyle(ink)

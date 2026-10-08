@@ -47,7 +47,7 @@ struct HealthAccessView: View {
 				HealthRow(title: "Date of birth", feeds: "Estimates your maximum heart rate", symbol: "calendar")
 			} footer: {
 				VStack(alignment: .leading) {
-					Text("Read only. Nothing is written back to Health, and none of it leaves your phone.")
+					Text("Read only, and none of it leaves your phone.")
 						.font(.subheadline)
 						.foregroundStyle(.secondary)
 					

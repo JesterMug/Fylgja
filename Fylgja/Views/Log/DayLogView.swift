@@ -16,5 +16,6 @@ struct DayLogView: View {
 			Text("Scan a barcode to log what you eat.")
 		}
 		.navigationTitle(Text("Log"))
+		.toolbarTitleDisplayMode(.inlineLarge)
 	}
 }

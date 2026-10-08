@@ -50,3 +50,103 @@ enum RankEvaluator {
 		}
 	}
 }
+
+extension RankEvaluator {
+	
+	struct Requirement: Identifiable {
+		let label: String
+		let spoken: String	// read by voiceover
+		let met: Bool
+		
+		var id: String { label }
+	}
+	
+	static func gate(for rank: Rank) -> Gate? {
+		gates.first { $0.rank == rank }
+	}
+	
+	/// The gate's conditions in order: level, the stat minimum, the plus requirement, then the re-assessment
+	static func requirements(for gate: Gate, level: Int, stats: [StatKey: Double], reassessmentPassed: Bool = false) -> [Requirement] {
+		var list: [Requirement] = []
+		let levelMet = level >= gate.level
+		let levelLabel = levelMet ? "LEVEL \(gate.level)" : "LEVEL \(level)/\(gate.level)"
+		list.append(Requirement(label: levelLabel, spoken: "level \(gate.level)", met: levelMet))
+		
+		list.append(statRequirement(count: gate.count, value: gate.minimum, stats: stats))
+		if gate.highCount > 0 {
+			list.append(statRequirement(count: gate.highCount, value: gate.highValue, stats: stats))
+		}
+		
+		if gate.needsReassessment {
+			list.append(Requirement(label: "RE-ASSESS", spoken: "the assessment passed again", met: reassessmentPassed))
+		}
+		return list
+	}
+	
+	static func shortfall(for gate: Gate, level: Int, stats: [StatKey: Double], reassessmentPassed: Bool = false) -> String? {
+		var parts: [String] = []
+		let levelsToGo = gate.level - level
+		if levelsToGo == 1 {
+			parts.append("one more level")
+		} else if levelsToGo > 1 {
+			parts.append("\(levelsToGo) more levels")
+		}
+		
+		var targets: [StatKey: Double] = [:]
+		
+		for key in statsBelow(gate.minimum, needed: gate.count, stats: stats) {
+			targets[key] = gate.minimum
+		}
+		
+		for key in statsBelow(gate.highValue, needed: gate.highCount, stats: stats) {
+			targets[key] = gate.highValue
+		}
+		
+		if targets.count > 2 {
+			parts.append("\(word(for: targets.count)) statistics to raise")
+		} else {
+			for key in StatKey.allCases {
+				if let target = targets[key] {
+					let short = max(Int(target) - Int((stats[key] ?? 0).rounded()), 1)
+					parts.append("\(key.title) \(short) short of \(Int(target))")
+				}
+			}
+		}
+		
+		if gate.needsReassessment && !reassessmentPassed {
+			parts.append("the assessment passed again")
+		}
+		
+		if parts.isEmpty {
+			return nil
+		}
+		let sentence = parts.formatted(.list(type: .and))
+		return sentence.prefix(1).uppercased() + sentence.dropFirst() + "."
+	}
+	
+	private static func statRequirement(count: Int, value: Double, stats: [StatKey: Double]) -> Requirement {
+		let amount = count == StatKey.allCases.count ? "all four" : word(for: count)
+		let reached = StatKey.allCases.filter { (stats[$0] ?? 0) >= value }.count
+		return Requirement(label: "\(amount) at \(Int(value))".uppercased(), spoken: "\(amount) statistics at \(Int(value))", met: reached >= count)
+	}
+	
+	private static func statsBelow(_ value: Double, needed: Int, stats: [StatKey: Double]) -> [StatKey] {
+		let highestFirst = StatKey.allCases.sorted { (stats[$0] ?? 0) > (stats[$1] ?? 0) }
+		return highestFirst.prefix(needed).filter { (stats[$0] ?? 0) < value }
+	}
+	
+	private static func word(for number: Int) -> String {
+		switch number {
+		case 1:
+			"one"
+		case 2:
+			"two"
+		case 3:
+			"three"
+		case 4:
+			"four"
+		default:
+			"\(number)"
+		}
+	}
+}

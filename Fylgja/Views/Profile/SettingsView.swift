@@ -17,7 +17,7 @@ struct SettingsView: View {
 			} header: {
 				Text("Data")
 			} footer: {
-				Text("Shows sample activity instead of your Health data. Your own data isn't changed.")
+				Text("Shows sample activity instead of your Health data.")
 			}
 		}
 		.navigationTitle("Settings")

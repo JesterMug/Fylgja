@@ -31,7 +31,7 @@ struct StatusView: View {
 			VStack(alignment: .leading, spacing: 20) {
 				if demoMode { DemoBanner() }
 				if store.lastSyncError != nil {
-					Label("Couldn't read Health. Pull down to try again.", systemImage: "exclamationmark.triangle")
+					Label("Couldn't read Health. Pull down to refresh.", systemImage: "exclamationmark.triangle")
 						.font(.subheadline)
 						.padding()
 						.frame(maxWidth: .infinity, alignment: .leading)
@@ -71,14 +71,20 @@ struct StatusView: View {
 
 	@ViewBuilder private func hero(level: Int) -> some View {
 		if let rank {
-			HStack(alignment: .center, spacing: 16) {
-				RankGlyph(rank: rank)
-				VStack(alignment: .leading, spacing: 0) {
-					levelLabel
-					levelNumber(level)
+			NavigationLink {
+				RankProgressView()
+			} label: {
+				HStack(alignment: .center, spacing: 16) {
+					RankGlyph(rank: rank)
+					VStack(alignment: .leading, spacing: 0) {
+						levelLabel
+						levelNumber(level)
+					}
 				}
+				.accessibilityElement(children: .combine)
 			}
-			.accessibilityElement(children: .combine)
+			.buttonStyle(.plain)
+			.accessibilityHint("Shows what each rank needs")
 		} else {
 			VStack(alignment: .leading, spacing: 0) {
 				HStack(spacing: 8) {
@@ -149,21 +155,33 @@ struct StatusView: View {
 	}
 	
 	private var rankNeedsRecovery: some View {
-		HStack(alignment: .top, spacing: 14) {
-			RankGlyph(rank: nil, size: 34)
-			VStack(alignment: .leading, spacing: 4) {
-				Text("Rank needs your recovery")
-					.font(.headline)
-				Text("Wear an Apple Watch to bed. Vitality starts from your first recorded night, and your rank follows from everything already here.")
-					.font(.subheadline)
-					.foregroundStyle(.secondary)
+		NavigationLink {
+			RankProgressView()
+		} label: {
+			HStack(alignment: .center, spacing: 10) {
+				HStack(alignment: .top, spacing: 14) {
+					RankGlyph(rank: nil, size: 34)
+					VStack(alignment: .leading, spacing: 4) {
+						Text("Rank needs your recovery")
+							.font(.headline)
+						Text("Wear an Apple Watch to bed. Vitality starts from your first recorded night, and your rank follows from everything already here.")
+							.font(.subheadline)
+							.foregroundStyle(.secondary)
+					}
+				}
+				Spacer(minLength: 0)
+				Image(systemName: "chevron.right")
+					.font(.footnote.weight(.semibold))
+					.foregroundStyle(.tertiary)
 			}
+			.padding(16)
+			.frame(maxWidth: .infinity, alignment: .leading)
+			.background(Color.panelFill, in: .rect(cornerRadius: 24))
+			.overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(Color.hairline) }
+			.accessibilityElement(children: .combine)
 		}
-		.padding(16)
-		.frame(maxWidth: .infinity, alignment: .leading)
-		.background(Color.panelFill, in: .rect(cornerRadius: 24))
-		.overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(Color.hairline) }
-		.accessibilityElement(children: .combine)
+		.buttonStyle(.plain)
+		.accessibilityHint("Shows what each rank needs")
 	}
 	
 	// MARK: Today
@@ -223,7 +241,7 @@ struct StatusView: View {
 			ContentUnavailableView {
 				Label("Connect Health", systemImage: "heart.text.square")
 			} description: {
-				Text("Fylgja reads your workouts, sleep and mindful minutes. Nothing is written back.")
+				Text("Fylgja reads your workouts, sleep and mindful minutes.")
 			} actions: {
 				Button("Connect Health") {
 					Task { await store.connectHealth() }

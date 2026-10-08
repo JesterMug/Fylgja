@@ -12,6 +12,7 @@ struct Badge: View {
 	enum Style {
 		case neutral
 		case accent
+		case positive
 	}
 	
 	enum Size {
@@ -27,12 +28,36 @@ struct Badge: View {
 		Text(text)
 			.font((size == .large ? Font.caption : Font.caption2).weight(.semibold).monospaced())
 			.tracking(1)
-			.foregroundStyle(style == .accent ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+			.foregroundStyle(ink)
 			.padding(.horizontal, size == .large ? 8 : 7)
 			.padding(.vertical, 2)
-			.background(style == .accent ? AnyShapeStyle(.tint.opacity(0.12)) : AnyShapeStyle(Color.panelFill), in: .capsule)
+			.background(fill, in: .capsule)
 			.overlay {
-				Capsule().strokeBorder(style == .accent ? AnyShapeStyle(.tint.opacity(0.5)) : AnyShapeStyle(Color.hairline))
+				Capsule().strokeBorder(outline)
 			}
+	}
+	
+	private var ink: AnyShapeStyle {
+		switch style {
+		case .neutral: AnyShapeStyle(.secondary)
+		case .accent: AnyShapeStyle(.tint)
+		case .positive: AnyShapeStyle(.green)
+		}
+	}
+	
+	private var fill: AnyShapeStyle {
+		switch style {
+		case .neutral: AnyShapeStyle(Color.panelFill)
+		case .accent: AnyShapeStyle(.tint.opacity(0.12))
+		case .positive: AnyShapeStyle(.green.opacity(0.12))
+		}
+	}
+	
+	private var outline: AnyShapeStyle {
+		switch style {
+		case .neutral: AnyShapeStyle(Color.hairline)
+		case .accent: AnyShapeStyle(.tint.opacity(0.5))
+		case .positive: AnyShapeStyle(.green.opacity(0.4))
+		}
 	}
 }

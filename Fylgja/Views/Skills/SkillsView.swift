@@ -16,5 +16,6 @@ struct SkillsView: View {
 			Text("Record a workout and its type becomes a skill.")
 		}
 		.navigationTitle(Text("Skills"))
+		.toolbarTitleDisplayMode(.inlineLarge)
 	}
 }

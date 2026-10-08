@@ -87,21 +87,7 @@ struct StatMeter: View {
 	
 	@ViewBuilder private func rankedFooter(value: Double) -> some View {
 		if let gate = nextGate {
-			let met = value >= gate.minimum
-			CapsuleBar(fraction: value / gate.minimum,
-					   retained: isDecaying ? peak / gate.minimum : nil,
-					   height: 6)
-			HStack(spacing: 6) {
-				if met {
-					Image(systemName: "checkmark").foregroundStyle(.green)
-					Text("\(gate.rank.rawValue) \(Int(gate.minimum)) MET")
-				} else {
-					Text(shortfallText(value: value, gate: gate))
-				}
-			}
-			.font(.caption.monospaced())
-			.tracking(1)
-			.foregroundStyle(.secondary)
+			CapsuleBar(fraction: value / gate.minimum, retained: isDecaying ? peak / gate.minimum : nil, height: 6)
 		} else {
 			CapsuleBar(fraction: peak > 0 ? value / peak : 0, height: 6)
 			Text("PEAK \(Int(peak.rounded()))")
@@ -110,16 +96,7 @@ struct StatMeter: View {
 				.foregroundStyle(.secondary)
 		}
 	}
-	
-	private func shortfallText(value: Double, gate: RankEvaluator.Gate) -> String {
-		let short = Int((gate.minimum - value).rounded(.up))
-		var text = "\(short) TO \(gate.rank.rawValue)"
-		if Int(peak.rounded()) > Int(value.rounded()) {
-			text += " · PEAK \(Int(peak.rounded()))"
-		}
-		return text
-	}
-	
+		
 	private var changeFooter: some View {
 		let change = Int(monthChange.rounded())
 		return HStack(spacing: 6) {
