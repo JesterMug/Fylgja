@@ -51,13 +51,13 @@ struct SignalBuilderTests {
 	
 	// MARK: Workouts
 	
-    @Test func strengthIsMinutesOverTenTimesEffort() async throws {
+	@Test func strengthIsMinutesOverTenTimesEffort() async throws {
 		let input = try #require(on(build(sessions: [session(.traditionalStrengthTraining, minutes: 60)])))
 		#expect(near(input.raw[.str], 6))
 		#expect(input.raw[.agi] == nil)
 		#expect(input.qualifies.contains(.str))
 		#expect(input.notes[.str]?.count == 1)
-    }
+	}
 	
 	@Test func shortSessionDoesNotQualify() throws {
 		let input = try #require(on(build(sessions: [session(.traditionalStrengthTraining, minutes: 15)])))

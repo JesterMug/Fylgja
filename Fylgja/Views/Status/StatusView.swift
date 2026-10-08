@@ -241,7 +241,7 @@ struct StatusView: View {
 			ContentUnavailableView {
 				Label("Connect Health", systemImage: "heart.text.square")
 			} description: {
-				Text("Fylgja reads your workouts, sleep and mindful minutes.")
+				Text("Fylgja reads your workouts, steps, heart and fitness data, sleep, mindful minutes and date of birth.")
 			} actions: {
 				Button("Connect Health") {
 					Task { await store.connectHealth() }

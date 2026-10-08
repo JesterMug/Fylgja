@@ -68,10 +68,11 @@ struct RankProgressView: View {
 	private func detail(for rank: Rank, state: RankCard.State) -> String? {
 		switch state {
 		case .current:
-			if let since = profiles.first?.rankChangedAt {
+			if let profile = profiles.first, let since = profile.rankChangedAt,
+			   !Calendar.current.isDate(since, inSameDayAs: profile.createdAt) {
 				return "Held since \(since.formatted(.dateTime.day().month(.wide)))."
 			}
-			return rank == .E ? "Where every player starts." : nil
+			return rank == .E ? "Where every player starts." : "Worked out from your Health history."
 		case .ahead:
 			guard let gate = RankEvaluator.gate(for: rank) else { return nil }
 			return RankEvaluator.shortfall(for: gate, level: store.level, stats: store.stats)
@@ -207,14 +208,4 @@ private struct RequirementChip: View {
 				.foregroundStyle(.secondary)
 		}
 	}
-}
-
-#Preview {
-	let demo = try! AppModel.makeDemo()
-	NavigationStack {
-		RankProgressView()
-	}
-	.modelContainer(demo.container)
-	.environment(demo.store)
-	.task { await demo.store.sync() }
 }

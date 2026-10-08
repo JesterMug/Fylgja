@@ -11,7 +11,7 @@ import Foundation
 
 @MainActor
 struct StatEngineTests {
-	let str = StatEngine.params[.str]!
+	let str = StatEngine.params(for: .str)
 	let calendar = Calendar(identifier: .gregorian)
 	let today = Date(timeIntervalSince1970: 1_790_000_000)
 	

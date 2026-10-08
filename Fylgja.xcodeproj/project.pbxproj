@@ -360,7 +360,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Fylgja;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Fylgja uses the camera to scan food barcodes.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fylgja reads your workouts, sleep, heart-rate variability, resting heart rate and mindful minutes to calculate your four statistics.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fylgja reads your workouts (with their heart rate, effort, distance and energy), steps, VO2 max, heart rate variability, resting heart rate, sleep and mindful minutes to calculate your Level and four statistics, and your date of birth to estimate your maximum heart rate. Your Health data stays on your iPhone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -404,7 +404,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Fylgja;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Fylgja uses the camera to scan food barcodes.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fylgja reads your workouts, sleep, heart-rate variability, resting heart rate and mindful minutes to calculate your four statistics.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Fylgja reads your workouts (with their heart rate, effort, distance and energy), steps, VO2 max, heart rate variability, resting heart rate, sleep and mindful minutes to calculate your Level and four statistics, and your date of birth to estimate your maximum heart rate. Your Health data stays on your iPhone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

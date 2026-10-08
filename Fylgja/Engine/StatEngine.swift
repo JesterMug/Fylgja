@@ -49,13 +49,14 @@ enum StatEngine {
 	static let retrainingThreshold = 0.9
 	static let retrainingBonus = 1.5
 	
-	static let params: [StatKey: StatParams] = [
-		.str:  StatParams(retention: 0.70, halfLifeDays: 35, softCap: 10, graceDays: 7),
-		.agi:  StatParams(retention: 0.65, halfLifeDays: 21, softCap: 10, graceDays: 7),
-		.vit:  StatParams(retention: 0.55, halfLifeDays: 10, softCap: 6,  graceDays: 4),
-		.will: StatParams(retention: 0.30, halfLifeDays: 7,  softCap: 6,  graceDays: 2),
-	]
-	
+	static func params(for key: StatKey) -> StatParams {
+		switch key {
+		case .str:  StatParams(retention: 0.70, halfLifeDays: 35, softCap: 10, graceDays: 7)
+		case .agi:  StatParams(retention: 0.65, halfLifeDays: 21, softCap: 10, graceDays: 7)
+		case .vit:  StatParams(retention: 0.55, halfLifeDays: 10, softCap: 6,  graceDays: 4)
+		case .will: StatParams(retention: 0.30, halfLifeDays: 7,  softCap: 6,  graceDays: 2)
+		}
+	}
 	/// So that one huge session can't do a work of one month of many sessions
 	static func softCap(_ raw: Double, cap: Double) -> Double {
 		guard raw > 0, cap > 0 else { return 0 }
@@ -109,7 +110,7 @@ enum StatEngine {
 		while day <= lastDay {
 			let input = byDay[day]
 			for key in StatKey.allCases {
-				guard let p = params[key] else { continue }
+				let p = params(for: key)
 				if input?.qualifies.contains(key) == true {
 					lastQualifying[key] = day
 				}
@@ -131,7 +132,7 @@ enum StatEngine {
 
 		var results: [StatKey: StatResult] = [:]
 		for key in StatKey.allCases {
-			guard let p = params[key] else { continue }
+			let p = params(for: key)
 			let best = peak[key] ?? 0
 			results[key] = StatResult(value: value[key] ?? 0, peak: best, floor: best * p.retention, lastQualifying: lastQualifying[key], history: history[key] ?? [])
 		}
