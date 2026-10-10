@@ -87,7 +87,7 @@ struct LedgerTests {
 	func shortNight(daysAgo: Int) -> DayInput {
 		var input = DayInput(day: day(daysAgo))
 		input.hadSleepData = true
-		input.notes[.vit] = [StimulusNote(title: "Sleep · 4 h 30 min", detail: "Under 5 hours, so it earns nothing", raw: 0)]
+		input.notes[.vit] = [StimulusNote(title: "Sleep · 4 h 30 min", detail: "Below 5 hours minimum.", raw: 0)]
 		return input
 	}
 	

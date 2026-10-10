@@ -137,7 +137,7 @@ struct SignalBuilderTests {
 		let note = try #require(input.notes[.vit]?.first)
 		#expect(input.notes[.vit]?.count == 1)
 		#expect(note.raw == 0)
-		#expect(note.detail == "Under 5 hours, so it earns nothing")
+		#expect(note.detail == "Below 5 hours minimum.")
 		#expect(!input.qualifies.contains(.vit))
 		#expect(input.hadSleepData)
 	}
