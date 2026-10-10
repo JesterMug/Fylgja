@@ -11,6 +11,8 @@ enum XPAwarder {
 	static let workoutXpPerMinute = 2.0
 	static let kcalPerMinuteForFullIntensity = 8.0
 	static let sleepMinutesPerXP = 10.0
+	/// nights under 5 hours of sleep earn no xp, and sleep above 9 earns no extra xp
+	static let sleepCountedMinutes = (SignalBuilder.sleepMinimumHours * 60)...540.0
 	static let mindfulXPPerMinute = 1.0
 	static let pillarDayXP = 20
 	static let nightClosesAtHour = 12
@@ -54,12 +56,11 @@ enum XPAwarder {
 							now: Date = .now, calendar: Calendar = .current) -> [XPEvent] {
 		var events: [XPEvent] = []
 		for signal in days {
-			guard let minutes = signal.sleepMinutes, isClosed(signal.day, now: now, calendar: calendar) else { continue }
+			guard let minutes = signal.sleepMinutes, minutes >= sleepCountedMinutes.lowerBound, isClosed(signal.day, now: now, calendar: calendar) else { continue }
 			let id = "sleep-" + dayKey(signal.day, calendar: calendar)
-			let xp = Int((minutes / sleepMinutesPerXP).rounded())
+			let xp = Int((min(minutes, sleepCountedMinutes.upperBound) / sleepMinutesPerXP).rounded())
 			guard xp > 0, !existing.contains(id) else { continue }
-			events.append(XPEvent(sourceID: id, timestamp: calendar.startOfDay(for: signal.day),
-								  source: .sleep, value: xp, statKey: .vit))
+			events.append(XPEvent(sourceID: id, timestamp: calendar.startOfDay(for: signal.day), source: .sleep, value: xp, statKey: .vit))
 		}
 		return events
 	}

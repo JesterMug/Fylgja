@@ -36,7 +36,7 @@ struct LedgerTests {
 		return Ledger.days(for: .str, result: result)
 	}
 	
-    @Test func rowsAddUpToTheDaysGain() throws {
+	@Test func rowsAddUpToTheDaysGain() throws {
 		let notes = [StimulusNote(title: "Strength training · 45 min", raw: 3),
 					 StimulusNote(title: "HIIT · 20 min", raw: 2)]
 		let days = try ledger([strength(notes, daysAgo: 0)])
@@ -47,7 +47,7 @@ struct LedgerTests {
 		#expect(abs(today.rows.reduce(0) { $0 + $1.change } - gain) < 0.000_001)
 		#expect(abs(today.rows[0].change - gain * 0.6) < 0.000_001)
 		#expect(abs(today.change - gain) < 0.000_001)
-    }
+	}
 	
 	@Test func quietDaysInsideTheGracePeriodAreLeftOut() throws {
 		let days = try ledger([strength([StimulusNote(title: "Strength training · 60 min", raw: 6)], daysAgo: 3)])
@@ -80,5 +80,45 @@ struct LedgerTests {
 		let days = try ledger(buildUp + [strength([session], daysAgo: 0)])
 		let row = try #require(days.first?.rows.first)
 		#expect(row.working.hasSuffix("× 1.5"))
+	}
+	
+	// MARK: Inputs below their minimum
+	
+	func shortNight(daysAgo: Int) -> DayInput {
+		var input = DayInput(day: day(daysAgo))
+		input.hadSleepData = true
+		input.notes[.vit] = [StimulusNote(title: "Sleep · 4 h 30 min", detail: "Under 5 hours, so it earns nothing", raw: 0)]
+		return input
+	}
+	
+	@Test func shortNightIsShownWithNoChange() throws {
+		let result = try #require(StatEngine.replay([shortNight(daysAgo: 0)], through: today, calendar: calendar)[.vit])
+		let days = Ledger.days(for: .vit, result: result)
+		let night = try #require(days.first)
+		let row = try #require(night.rows.first)
+		
+		#expect(days.count == 1)
+		#expect(night.rows.count == 1)
+		#expect(row.kind == .noCredit)
+		#expect(row.change == 0)
+		#expect(row.working.isEmpty)
+		#expect(night.change == 0)
+	}
+	
+	@Test func shortNightOnAFadingDayKeepsBothRows() throws {
+		var good = DayInput(day: day(10))
+		good.raw[.vit] = 1.5
+		good.notes[.vit] = [StimulusNote(title: "Sleep · 7 h 30 min", raw: 1.5)]
+		good.qualifies.insert(.vit)
+		good.hadSleepData = true
+		
+		let result = try #require(StatEngine.replay([good, shortNight(daysAgo: 0)], through: today, calendar: calendar)[.vit])
+		let newest = try #require(Ledger.days(for: .vit, result: result).first)
+		let fade = try #require(newest.rows.last)
+		
+		#expect(newest.day == day(0))
+		#expect(newest.rows.map(\.kind) == [.noCredit, .fade])
+		#expect(fade.detail == "10 days without a 6-hour night")
+		#expect(abs(newest.change - fade.change) < 0.000_001)
 	}
 }

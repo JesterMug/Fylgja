@@ -37,10 +37,12 @@ enum SignalBuilder {
 	
 	// MARK: Sleep and recovery
 	static let sleepPoints = 1.5
+	/// Lower sleep hours per night than this number earn no VIT
+	static let sleepMinimumHours = 5.0
 	static let sleepTargetHours = 7.5
 	static let sleepCap = 1.1
 	static let consistencyNights = 14
-	/// Nights out of the last 14 needed before the midpoint is compared.
+	// Nights out of the last 14 before the midpoint is compared
 	static let consistencyMinimumNights = 7
 	static let consistencySpreadHours = 3.0
 	static let maxConsistencyPenalty = 0.5
@@ -128,14 +130,16 @@ enum SignalBuilder {
 				let hours = minutes / 60
 				let nightConsistency = consistency(for: signal, day: day, index: index, calendar: calendar)
 				let nightRecovery = recovery(for: signal, day: day, index: index)
-				let raw = sleepPoints * min(pow(hours / sleepTargetHours, 2), sleepCap) * nightConsistency * nightRecovery
-				input.raw[.vit, default: 0] += raw
+				let credit = min(max(0, (hours - sleepMinimumHours) / (sleepTargetHours - sleepMinimumHours)), sleepCap)
+				let raw = sleepPoints * credit * nightConsistency * nightRecovery
+				// A short night still counts as sleep data, so VIT stays available, and the ledger shows it with no gain
 				input.hadSleepData = true
 				if hours >= qualifyingSleepHours { input.qualifies.insert(.vit) }
-				input.notes[.vit, default: []].append(StimulusNote(
-					title: "Sleep · \(duration(minutes))",
-					detail: "consistency \(format(nightConsistency)) · recovery \(format(nightRecovery))",
-					raw: raw))
+				if raw > 0 {
+					input.raw[.vit, default: 0] += raw
+				}
+				let detail = raw > 0 ? "consistency \(format(nightConsistency)) · recovery \(format(nightRecovery))" : "Below \(Int(sleepMinimumHours)) hours minimum."
+				input.notes[.vit, default: []].append(StimulusNote(title: "Sleep · \(duration(minutes))", detail: detail, raw: raw))
 			}
 			
 			if signal.mindfulMinutes > 0 {

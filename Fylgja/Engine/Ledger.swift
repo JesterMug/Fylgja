@@ -10,6 +10,7 @@ struct LedgerRow: Identifiable {
 	enum Kind {
 		case gain
 		case fade
+		case noCredit
 	}
 	
 	let id: Int
@@ -36,7 +37,7 @@ enum Ledger {
 	static func days(for key: StatKey, result: StatResult) -> [LedgerDay] {
 		let params = StatEngine.params(for: key)
 		return result.history.reversed().compactMap { day in
-			var rows = gainRows(for: day, params: params)
+			var rows = inputRows(for: day, params: params)
 			if day.decayed >= smallestShownChange {
 				rows.append(fadeRow(for: day, key: key, id: rows.count))
 			}
@@ -45,12 +46,15 @@ enum Ledger {
 		}
 	}
 	
-	private static func gainRows(for day: StatDay, params: StatParams) -> [LedgerRow] {
-		guard day.gain > 0, day.raw > 0 else { return [] }
+	/// One row per input that day
+	private static func inputRows(for day: StatDay, params: StatParams) -> [LedgerRow] {
 		let eased = StatEngine.softCap(day.raw, cap: params.softCap)
 		let returns = StatEngine.s0 / (StatEngine.s0 + day.valueBefore)
 		
 		return day.notes.enumerated().map { index, note in
+			guard note.raw > 0, day.raw > 0, day.gain > 0 else {
+				return LedgerRow(id: index, kind: .noCredit, title: note.title, detail: note.detail, source: note.source, working: "", change: 0)
+			}
 			let share = note.raw / day.raw
 			let noteEased = eased * share
 			var working = noteEased < note.raw * 0.99 ? "\(format(note.raw)) eased to \(format(noteEased))" : format(note.raw)

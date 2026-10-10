@@ -93,19 +93,31 @@ private struct LedgerRowView: View {
 						.font(.caption2.monospaced())
 						.foregroundStyle(.secondary)
 				}
-				Text(row.working)
-					.font(.caption2.monospaced())
-					.foregroundStyle(.secondary)
+				if !row.working.isEmpty {
+					Text(row.working)
+						.font(.caption2.monospaced())
+						.foregroundStyle(.secondary)
+				}
 			}
 			Spacer(minLength: 8)
-			Text(row.change, format: .number.precision(.fractionLength(digits)).sign(strategy: .always()))
+			changeLabel
 				.font(.subheadline.monospaced().weight(.semibold))
-				.foregroundStyle(row.kind == .gain ? Color.positive : Color.caution)
 		}
 		.padding(.vertical, 12)
 		.accessibilityElement(children: .ignore)
 		.accessibilityLabel(row.title)
 		.accessibilityValue(spokenValue)
+	}
+	
+	@ViewBuilder private var changeLabel: some View {
+		switch row.kind {
+		case .gain:
+			Text(row.change, format: .number.precision(.fractionLength(digits)).sign(strategy: .always())).foregroundStyle(Color.positive)
+		case .fade:
+			Text(row.change, format: .number.precision(.fractionLength(digits)).sign(strategy: .always())).foregroundStyle(Color.caution)
+		case .noCredit:
+			Text("0").foregroundStyle(.secondary)
+		}
 	}
 	
 	private var digits: Int {
@@ -114,7 +126,15 @@ private struct LedgerRowView: View {
 	
 	private var spokenValue: String {
 		let amount = abs(row.change).formatted(.number.precision(.fractionLength(digits)))
-		let direction = row.kind == .gain ? "Up \(amount)" : "Down \(amount)"
+		let direction: String
+		switch row.kind {
+		case .gain:
+			direction = "Up \(amount)"
+		case .fade:
+			direction = "Down \(amount)"
+		case .noCredit:
+			direction = "No change"
+		}
 		return [direction, row.detail].filter { !$0.isEmpty }.joined(separator: ". ") + "."
 	}
 }

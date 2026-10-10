@@ -99,7 +99,24 @@ struct XPAwarderTests {
 		let later = signal.day.addingTimeInterval(2 * 86_400)
 		#expect(XPAwarder.nightEvents(for: [signal], existing: [], now: later, calendar: calendar).isEmpty)
 	}
-
+	
+	@Test func nightUnderFiveHoursGivesNoXP() throws {
+		let short = try night(minutes: 299)
+		let later = short.day.addingTimeInterval(2 * 86_400)
+		#expect(XPAwarder.nightEvents(for: [short], existing: [], now: later, calendar: calendar).isEmpty)
+		
+		let enough = try night(minutes: 300)
+		let event = try #require(XPAwarder.nightEvents(for: [enough], existing: [], now: later, calendar: calendar).first)
+		#expect(event.value == 30)
+	}
+	
+	@Test func sleepPastNineHoursAddsNoXP() throws {
+		let long = try night(minutes: 720)
+		let later = long.day.addingTimeInterval(2 * 86_400)
+		let event = try #require(XPAwarder.nightEvents(for: [long], existing: [], now: later, calendar: calendar).first)
+		#expect(event.value == 54)
+	}
+	
 	@Test func twoPillarDayGivesTwentyXPOnce() throws {
 		let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 7)))
 		var pillarDay = DayInput(day: day)

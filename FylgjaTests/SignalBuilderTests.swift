@@ -131,10 +131,26 @@ struct SignalBuilderTests {
 		#expect(input.hadSleepData)
 	}
 	
-	@Test func shortNightCountsLessAndDoesNotQualify() throws {
-		let input = try #require(on(build(days: [signal(sleepHours: 5)])))
-		#expect(near(input.raw[.vit], 1.5 * pow(5 / 7.5, 2)))
+	@Test func nightUnderFiveHoursEarnsNoVIT() throws {
+		let input = try #require(on(build(days: [signal(sleepHours: 4.5)])))
+		#expect(input.raw[.vit] == nil)
+		let note = try #require(input.notes[.vit]?.first)
+		#expect(input.notes[.vit]?.count == 1)
+		#expect(note.raw == 0)
+		#expect(note.detail == "Under 5 hours, so it earns nothing")
 		#expect(!input.qualifies.contains(.vit))
+		#expect(input.hadSleepData)
+	}
+	
+	@Test func sixHourNightEarnsPartOfTheCreditAndQualifies() throws {
+		let input = try #require(on(build(days: [signal(sleepHours: 6)])))
+		#expect(near(input.raw[.vit], 0.6))
+		#expect(input.qualifies.contains(.vit))
+	}
+	
+	@Test func sleepCreditStopsRisingAfterSevenAndThreeQuarterHours() throws {
+		let input = try #require(on(build(days: [signal(sleepHours: 9)])))
+		#expect(near(input.raw[.vit], 1.65))
 	}
 	
 	@Test func lateNightCostsConsistency() {
