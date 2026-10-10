@@ -13,6 +13,7 @@ struct Badge: View {
 		case neutral
 		case accent
 		case positive
+		case negative
 	}
 	
 	enum Size {
@@ -39,25 +40,47 @@ struct Badge: View {
 	
 	private var ink: AnyShapeStyle {
 		switch style {
-		case .neutral: AnyShapeStyle(.secondary)
-		case .accent: AnyShapeStyle(.tint)
-		case .positive: AnyShapeStyle(.green)
+		case .neutral:
+			AnyShapeStyle(.secondary)
+		case .accent:
+			AnyShapeStyle(.tint)
+		case .positive:
+			AnyShapeStyle(Color.positive)
+		case .negative:
+			AnyShapeStyle(Color.red)
 		}
 	}
 	
 	private var fill: AnyShapeStyle {
 		switch style {
-		case .neutral: AnyShapeStyle(Color.panelFill)
-		case .accent: AnyShapeStyle(.tint.opacity(0.12))
-		case .positive: AnyShapeStyle(.green.opacity(0.12))
+		case .neutral:
+			AnyShapeStyle(Color.panelFill)
+		case .accent:
+			AnyShapeStyle(.tint.opacity(0.12))
+		case .positive:
+			AnyShapeStyle(Color.positive.opacity(0.12))
+		case .negative:
+			AnyShapeStyle(Color.red.opacity(0.12))
 		}
 	}
 	
 	private var outline: AnyShapeStyle {
 		switch style {
-		case .neutral: AnyShapeStyle(Color.hairline)
-		case .accent: AnyShapeStyle(.tint.opacity(0.5))
-		case .positive: AnyShapeStyle(.green.opacity(0.4))
+		case .neutral:
+			AnyShapeStyle(Color.hairline)
+		case .accent:
+			AnyShapeStyle(.tint.opacity(0.5))
+		case .positive:
+			AnyShapeStyle(Color.positive.opacity(0.4))
+		case .negative:
+			AnyShapeStyle(Color.red.opacity(0.4))
 		}
 	}
+}
+
+#Preview {
+	Badge(text: "STEADY", style: .neutral)
+	Badge(text: "RETAINED", style: .positive)
+	Badge(text: "ACCENT", style: .accent)
+	Badge(text: "LOSING", style: .negative)
 }

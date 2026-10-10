@@ -133,25 +133,36 @@ struct StatusView: View {
 	
 	private var statPanel: some View {
 		let next = RankEvaluator.nextGate(after: rank)
-		let meters = StatKey.allCases.map { key in
-			StatMeter(key: key, value: store.stats[key], result: store.statResults[key],
-					  ranked: rank != nil, nextGate: next)
-		}
 		return Group {
 			if dynamicTypeSize.isAccessibilitySize {
 				VStack(spacing: 10) {
-					ForEach(meters.indices, id: \.self) { meters[$0] }
+					ForEach(StatKey.allCases, id: \.self) { meter(for: $0, nextGate: next) }
 				}
 			} else {
 				Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-					GridRow { meters[0]; meters[1] }
-					GridRow { meters[2]; meters[3] }
+					GridRow { meter(for: .str, nextGate: next); meter(for: .agi, nextGate: next) }
+					GridRow { meter(for: .vit, nextGate: next); meter(for: .will, nextGate: next) }
 				}
 			}
 		}
 		.padding(14)
 		.background(Color.panelFill, in: .rect(cornerRadius: 24))
 		.overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(Color.hairline) }
+	}
+	
+	@ViewBuilder private func meter(for key: StatKey, nextGate: RankEvaluator.Gate?) -> some View {
+		let meter = StatMeter(key: key, value: store.stats[key], result: store.statResults[key], ranked: rank != nil, nextGate: nextGate)
+		if store.stats[key] != nil {
+			NavigationLink {
+				LedgerView(key: key)
+			} label: {
+				meter
+			}
+			.buttonStyle(.plain)
+			.accessibilityHint("Shows what changed it, day by day")
+		} else {
+			meter
+		}
 	}
 	
 	private var rankNeedsRecovery: some View {

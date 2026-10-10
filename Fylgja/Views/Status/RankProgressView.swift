@@ -143,6 +143,7 @@ private struct RankCard: View {
 						EmptyView()
 					}
 				}
+				
 				if let detail {
 					Text(detail)
 						.font(.caption)
@@ -201,7 +202,7 @@ private struct RequirementChip: View {
 			Image(systemName: requirement.met ? "checkmark" : "circle.fill")
 				.font(.caption2.weight(.heavy))
 				.imageScale(.small)
-				.foregroundStyle(requirement.met ? Color.green : Color.orange)
+				.foregroundStyle(requirement.met ? Color.positive : Color.caution)
 			Text(requirement.label)
 				.font(.caption2.monospaced())
 				.tracking(0.4)

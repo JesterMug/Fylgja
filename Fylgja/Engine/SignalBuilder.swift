@@ -78,16 +78,20 @@ enum SignalBuilder {
 
 			for (key, share) in WorkoutCategory.shares(for: session.workoutType) {
 				var raw = base * share
-				var detail = "\(WorkoutCategory.name(for: session.workoutType)) \(Int(session.minutes.rounded())) min · effort \(format(sessionEffort))"
+				var detail = ["effort \(format(sessionEffort))"]
 				if key == .agi {
 					let sessionPace = pace(for: session, earlier: earlier, calendar: calendar)
 					raw *= sessionPace
-					detail += " · pace \(format(sessionPace))"
+					detail.append("pace \(format(sessionPace))")
 				}
-				if share < 1 { detail += " · half" }
+				if share < 1 { detail.append("half to each") }
+				let note = StimulusNote(
+					title: "\(WorkoutCategory.name(for: session.workoutType)) · \(Int(session.minutes.rounded())) min",
+					detail: detail.joined(separator: " · "),
+					raw: raw)
 
 				inputs[day, default: DayInput(day: day)].raw[key, default: 0] += raw
-				inputs[day, default: DayInput(day: day)].notes[key, default: []].append("\(detail) → \(format(raw))")
+				inputs[day, default: DayInput(day: day)].notes[key, default: []].append(note)
 				if raw >= qualifyingRaw {
 					inputs[day, default: DayInput(day: day)].qualifies.insert(key)
 				}
@@ -104,19 +108,22 @@ enum SignalBuilder {
 				let raw = min(max(0, steps - stepsFloor) / 1_000 * pointsPerThousandSteps, maxStepPoints)
 				if raw > 0 {
 					input.raw[.agi, default: 0] += raw
-					input.notes[.agi, default: []].append("\(Int(steps).formatted()) steps → \(format(raw))")
+					input.notes[.agi, default: []].append(StimulusNote(title: "Steps · \(Int(steps).formatted())", raw: raw))
 				}
 				if steps >= qualifyingSteps { input.qualifies.insert(.agi) }
 			}
-
+			
 			if let vo2Max = signal.vo2Max,
 			   let best = index.values(before: day, days: vo2MaxWindowDays, { $0.vo2Max }).max(),
 			   vo2Max > best {
 				let raw = pointsPerVO2MaxUnit * (vo2Max - best)
 				input.raw[.agi, default: 0] += raw
-				input.notes[.agi, default: []].append("VO2 max \(format(vo2Max, digits: 1)), above your 90-day best → \(format(raw))")
+				input.notes[.agi, default: []].append(StimulusNote(
+					title: "VO₂ max · \(format(vo2Max, digits: 1))",
+					detail: "above your 90-day best of \(format(best, digits: 1))",
+					raw: raw))
 			}
-
+			
 			if let minutes = signal.sleepMinutes, minutes > 0 {
 				let hours = minutes / 60
 				let nightConsistency = consistency(for: signal, day: day, index: index, calendar: calendar)
@@ -125,14 +132,16 @@ enum SignalBuilder {
 				input.raw[.vit, default: 0] += raw
 				input.hadSleepData = true
 				if hours >= qualifyingSleepHours { input.qualifies.insert(.vit) }
-				input.notes[.vit, default: []].append(
-					"Slept \(duration(minutes)) · consistency \(format(nightConsistency)) · recovery \(format(nightRecovery)) → \(format(raw))")
+				input.notes[.vit, default: []].append(StimulusNote(
+					title: "Sleep · \(duration(minutes))",
+					detail: "consistency \(format(nightConsistency)) · recovery \(format(nightRecovery))",
+					raw: raw))
 			}
-
+			
 			if signal.mindfulMinutes > 0 {
 				let raw = mindfulPoints * min(signal.mindfulMinutes / mindfulFullMinutes, 1)
 				input.raw[.vit, default: 0] += raw
-				input.notes[.vit, default: []].append("Mindful \(Int(signal.mindfulMinutes.rounded())) min → \(format(raw))")
+				input.notes[.vit, default: []].append(StimulusNote(title: "Mindful · \(Int(signal.mindfulMinutes.rounded())) min", raw: raw))
 			}
 
 			inputs[day] = input
@@ -158,7 +167,7 @@ enum SignalBuilder {
 			let raw = points * (1 + Double(min(streak, streakCap)) / streakDivisor)
 			inputs[day]?.raw[.will] = raw
 			inputs[day]?.qualifies.insert(.will)
-			inputs[day]?.notes[.will] = ["\(pillars) pillars · day \(streak) of a streak → \(format(raw))"]
+			inputs[day]?.notes[.will] = [StimulusNote(title: "\(pillars) pillars", detail: "day \(streak) of a streak", raw: raw)]
 		}
 		return inputs.values.sorted { $0.day < $1.day }
 	}
@@ -255,7 +264,7 @@ enum SignalBuilder {
 	private static func format(_ value: Double, digits: Int = 2) -> String {
 		value.formatted(.number.precision(.fractionLength(digits)))
 	}
-
+		
 	private static func duration(_ minutes: Double) -> String {
 		let total = Int(minutes.rounded())
 		return "\(total / 60) h \(total % 60) min"

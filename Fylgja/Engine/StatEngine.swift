@@ -15,6 +15,14 @@ struct StatParams {
 	let graceDays: Int
 }
 
+/// One input behind a day's stimulus, kept so the ledger can show where a number came from
+struct StimulusNote {
+	let title: String
+	var detail: String = ""
+	var source: String? = nil
+	let raw: Double
+}
+
 /// One calendar day of stimulus built by SignalBuilder
 struct DayInput {
 	let day: Date
@@ -22,7 +30,7 @@ struct DayInput {
 	var qualifies: Set<StatKey> = []		// stats whose grace period this day resets
 	var hadSleepData = false
 	var pillars = 0
-	var notes: [StatKey: [String]] = [:]
+	var notes: [StatKey: [StimulusNote]] = [:]
 }
 
 /// One stat on one day of the replay
@@ -32,7 +40,13 @@ struct StatDay {
 	let peak: Double
 	let gain: Double
 	let decaying: Bool
-	var notes: [String] = []
+	var valueBefore: Double = 0
+	var raw: Double = 0
+	var retraining = false
+	var decayed: Double = 0		// what decay took that day
+	var floor: Double = 0
+	var daysSinceQualifying: Int? = nil
+	var notes: [StimulusNote] = []
 }
 
 /// One stat after the replay.
@@ -117,14 +131,20 @@ enum StatEngine {
 				let since = lastQualifying[key].flatMap {
 					calendar.dateComponents([.day], from: $0, to: day).day
 				}
-				let result = step(value: value[key] ?? 0, peak: peak[key] ?? 0, raw: input?.raw[key] ?? 0, daysSinceQualifying: since, params: p)
+				let before = value[key] ?? 0
+				let oldPeak = peak[key] ?? 0
+				let raw = input?.raw[key] ?? 0
+				let result = step(value: before, peak: oldPeak, raw: raw, daysSinceQualifying: since, params: p)
 				value[key] = result.value
-				peak[key] = max(peak[key] ?? 0, result.value)
-				var notes = input?.notes[key] ?? []
-				if result.decaying {
-					notes.append(since.map { "Fading: \($0) days since a qualifying day" } ?? "Fading: no qualifying day yet")
-				}
-				history[key, default: []].append(StatDay(day: day, value: result.value, peak: peak[key] ?? 0, gain: result.gain, decaying: result.decaying, notes: notes))
+				peak[key] = max(oldPeak, result.value)
+				history[key, default: []].append(StatDay(
+					day: day, value: result.value, peak: peak[key] ?? 0, gain: result.gain, decaying: result.decaying,
+					valueBefore: before, raw: raw,
+					retraining: raw > 0 && before < retrainingThreshold * oldPeak,
+					decayed: max(0, before + result.gain - result.value),
+					floor: oldPeak * p.retention,
+					daysSinceQualifying: since,
+					notes: input?.notes[key] ?? []))
 			}
 			guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
 			day = next

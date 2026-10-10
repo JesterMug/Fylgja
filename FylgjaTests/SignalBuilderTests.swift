@@ -17,7 +17,12 @@ struct SignalBuilderTests {
 	let today = Date(timeIntervalSince1970: 1_790_000_000)
 
 	func day(_ daysAgo: Int) -> Date {
-		calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: today))!
+		let start = calendar.startOfDay(for: today)
+		guard let date = calendar.date(byAdding: .day, value: -daysAgo, to: start) else {
+			Issue.record("Couldn't step \(daysAgo) days back from \(start)")
+			return start
+		}
+		return date
 	}
 	
 	func session(_ type: HKWorkoutActivityType, minutes: Double, kcal: Double = 0, averageHR: Double? = nil, mets: Double? = nil, metres: Double? = nil, daysAgo: Int = 0) -> SessionSignal {

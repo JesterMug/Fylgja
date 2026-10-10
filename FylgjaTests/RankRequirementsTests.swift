@@ -56,10 +56,12 @@ struct RankRequirementsTests {
 		#expect(sentence == "The assessment passed again.")
 	}
 	
-	@Test func missingStatCountsAsZero() throws {
+	@Test func missingStatIsNamedNotCounted() throws {
 		let d = try #require(RankEvaluator.gate(for: .D))
 		let stats: [StatKey: Double] = [.str: 30, .agi: 30]
+		let list = RankEvaluator.requirements(for: d, level: 4, stats: stats)
+		#expect(list.map(\.met) == [true, false])
 		let sentence = RankEvaluator.shortfall(for: d, level: 4, stats: stats)
-		#expect(sentence == "Vitality 25 short of 25.")
+		#expect(sentence == "Vitality not recorded yet.")
 	}
 }

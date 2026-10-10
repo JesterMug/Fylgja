@@ -106,9 +106,12 @@ extension RankEvaluator {
 			parts.append("\(word(for: targets.count)) statistics to raise")
 		} else {
 			for key in StatKey.allCases {
-				if let target = targets[key] {
-					let short = max(Int(target) - Int((stats[key] ?? 0).rounded()), 1)
+				guard let target = targets[key] else { continue }
+				if let value = stats[key] {
+					let short = max(Int(target) - Int(value.rounded()), 1)
 					parts.append("\(key.title) \(short) short of \(Int(target))")
+				} else {
+					parts.append("\(key.title) not recorded yet")
 				}
 			}
 		}
