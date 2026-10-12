@@ -27,6 +27,7 @@ struct FylgjaApp: App {
 				.id(demoMode)
 				.modelContainer(demoMode ? app.demoContainer : app.realContainer)
 				.environment(demoMode ? app.demoStore : app.realStore)
+				.environment(demoMode ? app.demoFood : app.realFood)
         }
     }
 }

@@ -20,24 +20,29 @@ final class AppModel {
 	
 	let realContainer: ModelContainer
 	let realStore: ProgressionStore
+	let realFood: FoodLogStore
 	let demoContainer: ModelContainer
 	let demoStore: ProgressionStore
+	let demoFood: FoodLogStore
 	
 	init() throws {
 		realContainer = try ModelContainer(for: Schema(Self.models))
 		realStore = ProgressionStore(context: realContainer.mainContext, health: HealthKitProvider())
+		realFood = FoodLogStore(context: realContainer.mainContext, progression: realStore)
 		
 		let demo = try Self.makeDemo()
 		demoContainer = demo.container
 		demoStore = demo.store
+		demoFood = demo.food
 	}
 	
-	static func makeDemo(seed: UInt64 = 3178) throws -> (container: ModelContainer, store: ProgressionStore) {
+	static func makeDemo(seed: UInt64 = 3178) throws -> (container: ModelContainer, store: ProgressionStore, food: FoodLogStore) {
 		let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
 		let container = try ModelContainer(for: Schema(models), configurations: configuration)
 		
 		try PlayerSetup.createIfNeeded(in: container.mainContext)
 		let store = ProgressionStore(context: container.mainContext, health: DemoHealthProvider(seed: seed))
-		return (container, store)
+		let food = FoodLogStore(context: container.mainContext, progression: store)
+		return (container, store, food)
 	}
 }

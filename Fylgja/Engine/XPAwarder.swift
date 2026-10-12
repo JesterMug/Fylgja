@@ -15,6 +15,7 @@ enum XPAwarder {
 	static let sleepCountedMinutes = (SignalBuilder.sleepMinimumHours * 60)...540.0
 	static let mindfulXPPerMinute = 1.0
 	static let pillarDayXP = 20
+	static let foodDayXP = 15
 	static let nightClosesAtHour = 12
 	
 	static func events(for samples: [HealthSample], existing: Set<String>) -> [XPEvent] {
@@ -75,6 +76,13 @@ enum XPAwarder {
 								  source: .consistency, value: pillarDayXP, statKey: .will))
 		}
 		return events
+	}
+	
+	/// One award per day with food logged.
+	static func foodDayEvent(on date: Date, existing: Set<String>, calendar: Calendar = .current) -> XPEvent? {
+		let id = "food-" + dayKey(date, calendar: calendar)
+		guard !existing.contains(id) else { return nil }
+		return XPEvent(sourceID: id, timestamp: calendar.startOfDay(for: date), source: .foodDay, value: foodDayXP, statKey: .will)
 	}
 
 	static func dayKey(_ date: Date, calendar: Calendar) -> String {
