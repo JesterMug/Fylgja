@@ -46,7 +46,7 @@ final class ProgressionStore {
 	
 	// MARK: Sync
 	
-	func sync() async {
+	func sync(fromStart: Bool = false) async {
 		guard !isSyncing else { return }
 		isSyncing = true
 		defer { isSyncing = false }
@@ -60,6 +60,14 @@ final class ProgressionStore {
 		do {
 			guard let profile = try context.fetch(FetchDescriptor<PlayerProfile>()).first else { return }
 			let now = Date.now
+			
+			// until Health has given anything, read from the start every time, so access turned on later in Settings brings the full history
+			let hasSessions = try context.fetchCount(FetchDescriptor<SessionSignal>()) > 0
+			let hasDays = try context.fetchCount(FetchDescriptor<DailySignal>()) > 0
+			if fromStart || !(hasSessions || hasDays) {
+				profile.healthAnchors = [:]
+				profile.signalsThrough = nil
+			}
 			
 			let update = try await health.newSamples(since: profile.healthAnchors)
 			try record(update.samples)
@@ -87,7 +95,7 @@ final class ProgressionStore {
 	
 	func connectHealth() async {
 		try? await health.requestAuthorization()
-		await sync()
+		await sync(fromStart: true)
 	}
 	
 	private func record(_ samples: [HealthSample]) throws {
