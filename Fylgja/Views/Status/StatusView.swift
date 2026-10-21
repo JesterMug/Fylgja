@@ -38,16 +38,7 @@ struct StatusView: View {
 						.background(Color.cardFill, in: .rect(cornerRadius: 16))
 				}
 				
-				VStack(alignment: .leading, spacing: 16) {
-					hero(level: progress.level)
-					levelBar(progress)
-				}
-				.padding(.horizontal, 12)
-				.padding(.vertical, 16)
-				.background {
-					RoundedRectangle(cornerRadius: 24)
-						.foregroundStyle(.cardFill)
-				}
+				levelCard(progress: progress)
 				
 				if store.hasNoData && !store.isSyncing {
 					noDataState
@@ -76,22 +67,14 @@ struct StatusView: View {
 
 	@ViewBuilder private func hero(level: Int) -> some View {
 		if let rank {
-			NavigationLink {
-				RankProgressView()
-			} label: {
-				HStack(alignment: .center, spacing: 16) {
-					RankGlyph(rank: rank)
-					VStack(alignment: .leading, spacing: 0) {
-						levelLabel
-						levelNumber(level)
-					}
+			HStack(alignment: .center, spacing: 16) {
+				RankGlyph(rank: rank)
+				VStack(alignment: .leading, spacing: 0) {
+					levelLabel
+					levelNumber(level)
 				}
-				.accessibilityElement(children: .combine)
-				.padding(.horizontal, 8)
-				.padding(.vertical, 8)
 			}
-			.buttonStyle(.plain)
-			.accessibilityHint("Shows what each rank needs")
+			.accessibilityElement(children: .combine)
 		} else {
 			VStack(alignment: .leading, spacing: 0) {
 				HStack(spacing: 8) {
@@ -102,6 +85,40 @@ struct StatusView: View {
 			}
 			.accessibilityElement(children: .combine)
 		}
+	}
+	
+	@ViewBuilder private func levelCard(progress: LevelProgress) -> some View {
+		if rank != nil {
+			NavigationLink {
+				RankProgressView()
+			} label: {
+				levelCardContent(progress: progress, showsChevron: true)
+			}
+			.buttonStyle(.plain)
+			.accessibilityHint("Shows what each rank needs")
+		} else {
+			levelCardContent(progress: progress, showsChevron: false)
+		}
+	}
+	
+	private func levelCardContent(progress: LevelProgress, showsChevron: Bool) -> some View {
+		VStack(alignment: .leading, spacing: 16) {
+			HStack(alignment: .center, spacing: 10) {
+				hero(level: progress.level)
+				Spacer(minLength: 0)
+				if showsChevron {
+					Image(systemName: "chevron.right")
+						.font(.footnote.weight(.semibold))
+						.foregroundStyle(.tertiary)
+						.accessibilityHidden(true)
+				}
+			}
+			levelBar(progress)
+		}
+		.padding(.horizontal, 20)
+		.padding(.vertical, 20)
+		.background(Color.cardFill, in: .rect(cornerRadius: 24))
+		.contentShape(.rect(cornerRadius: 24))
 	}
 
 	private var levelLabel: some View {

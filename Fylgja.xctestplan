@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "13EF017C-12BA-41A2-A530-3440EC44876B",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Fylgja.xcodeproj",
+        "identifier" : "6C76E9BF306D0906000C2282",
+        "name" : "FylgjaTests"
+      }
+    }
+  ],
+  "version" : 1
+}
