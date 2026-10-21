@@ -35,8 +35,8 @@ enum LevelCurve {
 
 struct LevelProgress {
 	let level: Int
-	let into: Int	// XP earned in current ievel
+	let into: Int	// XP earned in current level
 	let needed: Int	// XP the current level costs
 	
-	var remaining: Int { needed - into } // What;s left to next level
+	var remaining: Int { needed - into } // What's left to next level
 }

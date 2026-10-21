@@ -8,19 +8,18 @@
 import SwiftUI
 
 struct ColdOpenView: View {
-	@ScaledMetric private var glyphSize = 48
+	@ScaledMetric private var glyphSize = 160
 	
 	var body: some View {
 		VStack {
 			Spacer()
 			VStack(spacing: 12) {
-				Image(systemName: "chevron.backward.chevron.backward.dotted")
-					.font(.system(size: glyphSize))
-					.rotationEffect(Angle(degrees: 90))
-					.symbolEffect(.bounce.up.byLayer, options: .nonRepeating)
-					.foregroundStyle(Color.accentColor)
+				Image("Logo")
+					.resizable()
+					.scaledToFit()
+					.frame(width: glyphSize, height: glyphSize)
 					.accessibilityHidden(true)
-								
+												
 				Text("FYLGJA")
 					.font(.largeTitle)
 					.fontDesign(.monospaced)

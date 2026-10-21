@@ -79,9 +79,9 @@ struct StatMeter: View {
 	
 	@ViewBuilder private var trendArrow: some View {
 		if isDecaying {
-			Image(systemName: "arrow.down").font(.footnote.bold()).foregroundStyle(.orange)
+			Image(systemName: "arrow.down").font(.footnote.bold()).foregroundStyle(Color.caution)
 		} else if weekChange >= 1 {
-			Image(systemName: "arrow.up").font(.footnote.bold()).foregroundStyle(.green)
+			Image(systemName: "arrow.up").font(.footnote.bold()).foregroundStyle(Color.positive)
 		}
 	}
 	
@@ -101,10 +101,10 @@ struct StatMeter: View {
 		let change = Int(monthChange.rounded())
 		return HStack(spacing: 6) {
 			if change > 0 {
-				Image(systemName: "arrow.up").foregroundStyle(.green)
+				Image(systemName: "arrow.up").foregroundStyle(Color.positive)
 				Text("+\(change) IN 28 DAYS")
 			} else if change < 0 {
-				Image(systemName: "arrow.down").foregroundStyle(.orange)
+				Image(systemName: "arrow.down").foregroundStyle(Color.caution)
 				Text("\(change) IN 28 DAYS")
 			} else {
 				Text("SAME AS 28 DAYS AGO")

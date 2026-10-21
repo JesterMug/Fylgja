@@ -10,21 +10,48 @@ import SwiftData
 
 struct DayLogView: View {
 	@Environment(\.scenePhase) private var scenePhase
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@State private var day = Calendar.current.startOfDay(for: .now)
-	@State private var isAdding = false
+	@State private var sheet: AddFoodSheet.Start?
 	@State private var lastActive = Date.now
+	@State private var addOptionsShown = false
 	
 	var body: some View {
 		DayLogList(day: $day)
-			.safeAreaInset(edge: .bottom, alignment: .trailing) {
-				addButton
-					.padding(.horizontal, 20)
-					.padding(.bottom, 8)
+			.contentMargins(.bottom, 80, for: .scrollContent)
+			.overlay {
+				if addOptionsShown {
+					Color.black.opacity(0.5)
+						.ignoresSafeArea()
+						.contentShape(.rect)
+						.onTapGesture { hideAddOptions() }
+						.accessibilityHidden(true)
+						.transition(.opacity)
+				}
 			}
-			.navigationTitle("Log")
+			.overlay(alignment: .bottomTrailing) {
+				AddFoodButton(isExpanded: $addOptionsShown) { start in
+					sheet = start
+				}
+				.padding(.horizontal, 20)
+				.padding(.bottom, 8)
+			}
+			.onDisappear {
+				addOptionsShown = false
+			}
+			.navigationTitle("Food")
 			.toolbarTitleDisplayMode(.inlineLarge)
-			.sheet(isPresented: $isAdding) {
-				AddFoodView(day: day)
+			.toolbar {
+				ToolbarItem(placement: .topBarTrailing) {
+					NavigationLink {
+						NutritionHistoryView()
+					} label: {
+						Label("Nutrition History", systemImage: "chart.bar.fill")
+					}
+				}
+			}
+			.sheet(item: $sheet) { start in
+				AddFoodSheet(start: start, day: day)
 			}
 			.onChange(of: scenePhase) { _, phase in
 				guard phase == .active else { return }
@@ -35,17 +62,87 @@ struct DayLogView: View {
 			}
 	}
 	
-	private var addButton: some View {
-		Button {
-			isAdding = true
-		} label: {
-			Label("Add", systemImage: "plus")
-				.font(.headline)
-				.padding(.horizontal, 4)
+	private func hideAddOptions() {
+		withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy) {
+			addOptionsShown = false
 		}
-		.buttonStyle(.glassProminent)
-		.tint(.accentFill)
-		.controlSize(.large)
+	}
+}
+
+/// A floating add button that unfolds into Scan and Search, or opens search straight away where the camera can't scan. Heavily modified version of this article: https://medium.com/@aguscahyono/building-a-floating-action-button-fab-menu-in-swiftui-from-basic-to-reusable-1d200c8bee6f
+private struct AddFoodButton: View {
+	@Binding var isExpanded: Bool
+	let onChoose: (AddFoodSheet.Start) -> Void
+	
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Namespace private var glass
+	@ScaledMetric private var buttonSize = 56.0
+	
+	var body: some View {
+		GlassEffectContainer(spacing: 20) {
+			VStack(alignment: .trailing, spacing: 12) {
+				if isExpanded {
+					option(title: "Search", systemImage: "magnifyingglass", id: "search", start: .search)
+					option(title: "Scan", systemImage: "barcode.viewfinder", id: "scan", start: .scan)
+				}
+				toggle
+			}
+		}
+		.sensoryFeedback(.impact(weight: .light), trigger: isExpanded)
+		.accessibilityAction(.escape) {
+			setExpanded(false)
+		}
+	}
+	
+	private var toggle: some View {
+		Button {
+			if AddFoodSheet.canScan {
+				setExpanded(!isExpanded)
+			} else {
+				onChoose(.search)
+			}
+		} label: {
+			Image(systemName: "plus")
+				.font(.title2.weight(.semibold))
+				.foregroundStyle(.white)
+				.rotationEffect(.degrees(isExpanded ? 45 : 0))
+				.animation(.spring(duration: 0.35, bounce: 0.3), value: isExpanded)
+				.frame(width: buttonSize, height: buttonSize)
+				.contentShape(.circle)
+		}
+		.buttonStyle(.plain)
+		.glassEffect(.regular.interactive(), in: .circle)
+		.glassEffectID("toggle", in: glass)
+		.accessibilityLabel(isExpanded ? "Close" : "Add food")
+		.accessibilityHint(hint)
+	}
+	
+	private var hint: String {
+		guard AddFoodSheet.canScan else { return "Searches for a food by name" }
+		return isExpanded ? "Hides the ways to add food" : "Shows the ways to add food"
+	}
+	
+	private func option(title: String, systemImage: String, id: String, start: AddFoodSheet.Start) -> some View {
+		Button {
+			setExpanded(false)
+			onChoose(start)
+		} label: {
+			Label(title, systemImage: systemImage)
+				.font(.headline)
+				.padding(.horizontal, 18)
+				.padding(.vertical, 14)
+				.contentShape(.capsule)
+		}
+		.buttonStyle(.plain)
+		.glassEffect(.regular.interactive(), in: .capsule)
+		.glassEffectID(id, in: glass)
+		.glassEffectTransition(reduceMotion ? .materialize : .matchedGeometry)
+	}
+	
+	private func setExpanded(_ expanded: Bool) {
+		withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy) {
+			isExpanded = expanded
+		}
 	}
 }
 
@@ -105,13 +202,13 @@ private struct DayLogList: View {
 		}
 		.toolbar {
 			if !entries.isEmpty {
-				ToolbarItem(placement: .topBarTrailing) {
+				ToolbarItem(placement: .topBarLeading) {
 					EditButton()
 				}
 			}
 		}
 		.environment(\.editMode, $editMode)
-		.onChange(of: entries.isEmpty) {_, isEmpty in
+		.onChange(of: entries.isEmpty) { _, isEmpty in
 			if isEmpty {
 				withAnimation {
 					editMode = .inactive
@@ -121,7 +218,7 @@ private struct DayLogList: View {
 		.alert("Couldn't delete this food", isPresented: $deleteFailed) {
 			Button("OK", role: .cancel) {}
 		} message: {
-			Text("Try again")
+			Text("Try again.")
 		}
 	}
 	
@@ -133,6 +230,8 @@ private struct DayLogList: View {
 				Image(systemName: dayCounts ? "checkmark.circle.fill" : "circle.dashed")
 					.font(.title3.weight(.semibold))
 					.foregroundStyle(dayCounts ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+					.contentTransition(.symbolEffect(.replace))
+					.symbolEffect(.bounce, value: dayCounts)
 					.frame(width: 28)
 					.accessibilityHidden(true)
 				VStack(alignment: .leading, spacing: 2) {
@@ -181,7 +280,7 @@ private struct DayLogList: View {
 			ContentUnavailableView {
 				Label(isToday ? "Nothing logged today" : "Nothing logged on \(dayName)", systemImage: "fork.knife")
 			} description: {
-				Text("Add what you ate by its barcode.")
+				Text(AddFoodSheet.canScan ? "Scan a barcode or search by name to add what you ate." : "Search by name to add what you ate.")
 			}
 			.listRowBackground(Color.clear)
 		}
@@ -194,29 +293,35 @@ private struct DayLogList: View {
 					.listRowBackground(Color.cardFill)
 			}
 			.onDelete { offsets in
-				for entry in offsets.map({ entries [$0] }) {
+				for entry in offsets.map({ entries[$0] }) {
 					delete(entry)
 				}
 			}
 		} header: {
-			sectionHeader(isToday ? "Logged Today" : "Logged on \(dayName)")
+			sectionHeader(isToday ? "Logged today" : "Logged on \(dayName)")
 		}
 	}
 	
+	/// The day's totals open nutrition history
 	private var totalsSection: some View {
-		let totals = Self.totals(of: entries)
-		
+		let totals = Nutrients.total(of: entries.compactMap(\.nutrients))
+
 		return Section {
-			ViewThatFits(in: .horizontal) {
-				HStack(alignment: .top, spacing: 16) {
-					totalTiles(totals)
+			NavigationLink {
+				NutritionHistoryView()
+			} label: {
+				ViewThatFits(in: .horizontal) {
+					HStack(alignment: .top, spacing: 16) {
+						totalTiles(totals)
+					}
+					VStack(alignment: .leading, spacing: 12) {
+						totalTiles(totals)
+					}
 				}
-				VStack(alignment: .leading, spacing: 12) {
-					totalTiles(totals)
-				}
+				.frame(maxWidth: .infinity, alignment: .leading)
+				.padding(.vertical, 4)
 			}
-			.frame(maxWidth: .infinity, alignment: .leading)
-			.padding(.vertical, 6)
+			.accessibilityHint("Shows your nutrition history")
 			.listRowBackground(Color.cardFill)
 		} header: {
 			sectionHeader(isToday ? "Today's total" : "\(dayName)'s total")
@@ -234,6 +339,7 @@ private struct DayLogList: View {
 				Text(totals[nutrient].map { nutrient == .energy ? "\(Int($0.rounded()))" : nutrient.formatted($0) } ?? "–")
 					.font(.title3.bold())
 					.monospacedDigit()
+					.contentTransition(.numericText())
 			}
 			.fixedSize()
 			.accessibilityElement(children: .ignore)
@@ -256,18 +362,6 @@ private struct DayLogList: View {
 			deleteFailed = true
 		}
 	}
-	
-	/// Each nutrient summed over the entries that record it
-	private static func totals(of entries: [FoodEntry]) -> Nutrients {
-		var totals = Nutrients()
-		for nutrient in Nutrient.allCases {
-			let values = entries.compactMap { entry in
-				entry.item?.per100[nutrient].map { $0 * entry.amount / 100 }
-			}
-			totals[keyPath: nutrient.keyPath] = values.isEmpty ? nil : values.reduce(0, +)
-		}
-		return totals
-	}
 }
 
 private struct EntryRow: View {
@@ -279,11 +373,13 @@ private struct EntryRow: View {
 			return label
 		}
 		
-		return "\(entry.amount.formatted(.number.precision(.fractionLength(0...1))))\(entry.unit.symbol)"
+		return "\(entry.amount.formatted(.number.precision(.fractionLength(0...1)))) \(entry.unit.symbol)"
 	}
 	
-	private var energy: String? {
-		entry.item?.energyKcal.map { Nutrient.energy.formatted($0 * entry.amount / 100) }
+	private var details: String {
+		[entry.item?.brand, serving, entry.date.formatted(date: .omitted, time: .shortened)]
+			.compactMap { $0 }
+			.joined(separator: " · ")
 	}
 	
 	var body: some View {
@@ -291,14 +387,14 @@ private struct EntryRow: View {
 			VStack(alignment: .leading, spacing: 3) {
 				Text(entry.item?.name ?? "Food")
 					.font(.body.weight(.semibold))
-				Text([entry.item?.brand, serving].compactMap { $0 }.joined(separator: " · "))
+				Text(details)
 					.font(.subheadline)
 					.foregroundStyle(.secondary)
 			}
 			
 			Spacer(minLength: 8)
 			
-			Text(energy ?? "–")
+			Text(entry.nutrients?.energyKcal.map { Nutrient.energy.formatted($0) } ?? "–")
 				.font(.body.monospaced())
 				.foregroundStyle(.secondary)
 		}

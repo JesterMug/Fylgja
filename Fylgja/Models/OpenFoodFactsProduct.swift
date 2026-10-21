@@ -83,3 +83,41 @@ nonisolated enum LenientNumber {
 		return Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
 	}
 }
+
+// MARK: Search
+
+/// A product search response from Search-a-licious
+nonisolated struct OpenFoodFactsSearchResponse: Decodable {
+	let hits: [OpenFoodFactsSearchHit]
+}
+
+nonisolated struct OpenFoodFactsSearchHit: Decodable {
+	let code: String?
+	let productName: String?
+	let brands: [String]
+	let servingSize: String?
+	let nutriments: OpenFoodFactsNutriments?
+	
+	enum CodingKeys: String, CodingKey {
+		case code
+		case productName = "product_name"
+		case brands
+		case servingSize = "serving_size"
+		case nutriments
+	}
+	
+	init(from decoder: any Decoder) throws {
+		let container = try decoder.container(keyedBy: CodingKeys.self)
+		code = try? container.decodeIfPresent(String.self, forKey: .code)
+		productName = try? container.decodeIfPresent(String.self, forKey: .productName)
+		if let tags = try? container.decodeIfPresent([String].self, forKey: .brands) {
+			brands = tags
+		} else if let text = try? container.decodeIfPresent(String.self, forKey: .brands) {
+			brands = text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+		} else {
+			brands = []
+		}
+		servingSize = try? container.decodeIfPresent(String.self, forKey: .servingSize)
+		nutriments = try? container.decodeIfPresent(OpenFoodFactsNutriments.self, forKey: .nutriments)
+	}
+}

@@ -42,7 +42,12 @@ struct StatusView: View {
 					hero(level: progress.level)
 					levelBar(progress)
 				}
-				.padding(.horizontal, 4)
+				.padding(.horizontal, 12)
+				.padding(.vertical, 16)
+				.background {
+					RoundedRectangle(cornerRadius: 24)
+						.foregroundStyle(.cardFill)
+				}
 				
 				if store.hasNoData && !store.isSyncing {
 					noDataState
@@ -82,6 +87,8 @@ struct StatusView: View {
 					}
 				}
 				.accessibilityElement(children: .combine)
+				.padding(.horizontal, 8)
+				.padding(.vertical, 8)
 			}
 			.buttonStyle(.plain)
 			.accessibilityHint("Shows what each rank needs")

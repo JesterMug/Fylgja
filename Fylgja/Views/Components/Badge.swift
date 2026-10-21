@@ -47,7 +47,7 @@ struct Badge: View {
 		case .positive:
 			AnyShapeStyle(Color.positive)
 		case .negative:
-			AnyShapeStyle(Color.red)
+			AnyShapeStyle(Color.negative)
 		}
 	}
 	
@@ -60,7 +60,7 @@ struct Badge: View {
 		case .positive:
 			AnyShapeStyle(Color.positive.opacity(0.12))
 		case .negative:
-			AnyShapeStyle(Color.red.opacity(0.12))
+			AnyShapeStyle(Color.negative.opacity(0.12))
 		}
 	}
 	
@@ -73,7 +73,7 @@ struct Badge: View {
 		case .positive:
 			AnyShapeStyle(Color.positive.opacity(0.4))
 		case .negative:
-			AnyShapeStyle(Color.red.opacity(0.4))
+			AnyShapeStyle(Color.negative.opacity(0.4))
 		}
 	}
 }

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+
 struct LedgerRow: Identifiable {
 	enum Kind {
 		case gain

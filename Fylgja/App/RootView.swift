@@ -30,7 +30,7 @@ struct RootView: View {
 					SkillsView()
 				}
 			}
-			Tab("Log", systemImage: "barcode") {
+			Tab("Food", systemImage: "fork.knife") {
 				NavigationStack {
 					DayLogView()
 				}

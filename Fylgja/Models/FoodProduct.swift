@@ -28,7 +28,11 @@ struct FoodProduct: Identifiable, Hashable {
 	}
 	
 	func nutrients(servings: Double) -> Nutrients {
-		per100.scaled(by: amountPerServing * servings / 100)
+		nutrients(amount: amountPerServing * servings)
+	}
+	
+	func nutrients(amount: Double) -> Nutrients {
+		per100.scaled(by: amount / 100)
 	}
 }
 
@@ -43,7 +47,7 @@ extension FoodProduct {
 			brand: brand.isEmpty ? nil : brand,
 			servingSize: product.servingQuantity.flatMap { $0 > 0 ? $0 : nil },
 			servingLabel: label.isEmpty ? nil : label,
-			unit: label.lowercased().contains("ml") ? .milliliters : .grams,
+			unit: MeasureUnit(servingLabel: label),
 			per100: Nutrients(product.nutriments)
 		)
 	}
@@ -59,6 +63,12 @@ extension FoodProduct {
 			per100: item.per100,
 			isCached: true
 		)
+	}
+}
+
+extension MeasureUnit {
+	init(servingLabel: String?) {
+		self = (servingLabel ?? "").lowercased().contains("ml") ? .milliliters : .grams
 	}
 }
 
@@ -87,6 +97,15 @@ struct Nutrients: Hashable {
 	
 	var missingCount: Int {
 		Nutrient.allCases.filter { self[$0] == nil }.count
+	}
+	
+	static func total(of values: [Nutrients]) -> Nutrients {
+		var total = Nutrients()
+		for nutrient in Nutrient.allCases {
+			let recorded = values.compactMap { $0[nutrient] }
+			total[keyPath: nutrient.keyPath] = recorded.isEmpty ? nil : recorded.reduce(0, +)
+		}
+		return total
 	}
 }
 
@@ -167,5 +186,11 @@ extension FoodItem {
 		fat = product.per100.fat
 		fibre = product.per100.fibre
 		salt = product.per100.salt
+	}
+}
+
+extension FoodEntry {
+	var nutrients: Nutrients? {
+		item.map { $0.per100.scaled(by: amount / 100) }
 	}
 }

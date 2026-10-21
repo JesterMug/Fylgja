@@ -33,8 +33,28 @@ final class FoodLogStore {
 		return await client.product(barcode: code)
 	}
 	
-	/// Adds the entry, awards the day's food XP once, and re-evaluates Level, stats and rank in one save
+	/// Foods already on the phone whose name or brand matches so search shows them first
+	func cachedFoods(matching text: String) -> [FoodProduct] {
+		let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !query.isEmpty else { return [] }
+		
+		let items = (try? context.fetch(FetchDescriptor<FoodItem>(sortBy: [SortDescriptor(\.name)]))) ?? []
+		return items
+			.filter { $0.name.localizedStandardContains(query) || ($0.brand?.localizedStandardContains(query) ?? false) }
+			.map { FoodProduct(item: $0) }
+	}
+	
+	func search(_ text: String) async -> FoodSearch {
+		await client.search(text)
+	}
+	
+	/// Logs a number of servings
 	func log(_ product: FoodProduct, servings: Double, at date: Date = .now, calendar: Calendar = .current) throws {
+		try log(product, amount: product.amountPerServing * servings, servings: servings, at: date, calendar: calendar)
+	}
+	
+	/// Adds the entry, awards the day's food XP once, and re-evaluates Level, stats and rank in one save
+	func log(_ product: FoodProduct, amount: Double, servings: Double? = nil, at date: Date = .now, calendar: Calendar = .current) throws {
 		do {
 			let item = cachedItem(for: product.barcode) ?? insertItem(for: product)
 			if !product.isCached {
@@ -42,7 +62,7 @@ final class FoodLogStore {
 				item.fetchedAt = date
 			}
 			
-			context.insert(FoodEntry(item: item, amount: product.amountPerServing * servings, date: date, servings: servings))
+			context.insert(FoodEntry(item: item, amount: amount, date: date, servings: servings))
 			
 			let source = XPSource.foodDay.rawValue
 			let foodDays = FetchDescriptor<XPEvent>(predicate: #Predicate { $0.sourceRaw == source })
