@@ -269,7 +269,7 @@ enum SignalBuilder {
 		value.formatted(.number.precision(.fractionLength(digits)))
 	}
 		
-	private static func duration(_ minutes: Double) -> String {
+	static func duration(_ minutes: Double) -> String {
 		let total = Int(minutes.rounded())
 		return "\(total / 60) h \(total % 60) min"
 	}

@@ -13,7 +13,7 @@ struct StatusView: View {
 	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	@ScaledMetric(relativeTo: .largeTitle) private var levelSize = 54
 	@Query private var profiles: [PlayerProfile]
-	@Query(sort: \Quest.issuedFor) private var quests: [Quest]
+	@Query(sort: [SortDescriptor(\Quest.issuedFor), SortDescriptor(\Quest.order)]) private var quests: [Quest]
 	@AppStorage(SettingsKey.demoMode) private var demoMode = false
 	
 	private var rank: Rank? {
@@ -241,23 +241,14 @@ struct StatusView: View {
 				.accessibilityElement(children: .combine)
 			} else {
 				ForEach(todaysQuests) { quest in
-					QuestRow(title: quest.objective, detail: detail(for: quest),
-							 stat: quest.targetStat, progress: quest.state == .completed ? 1 : 0)
+					NavigationLink {
+						QuestDetailView(quest: quest)
+					} label: {
+						QuestRow(QuestDisplay(quest: quest, progress: store.questProgress[quest.id]))
+					}
+					.buttonStyle(.plain)
+					.accessibilityHint("Shows what closes it")
 				}
-			}
-		}
-	}
-	
-	private func detail(for quest: Quest) -> String {
-		switch quest.state {
-		case .completed: return "Done"
-		case .missed: return "Missed"
-		case .issued:
-			switch quest.conditionKind {
-			case .workout: return "Closes when Health records the workout"
-			case .sleep: return "Closes when Health records tonight's sleep"
-			case .mindful: return "Closes when Health records mindful minutes"
-			case .mealLogged: return "Closes when you log a meal"
 			}
 		}
 	}

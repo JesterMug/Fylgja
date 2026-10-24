@@ -21,6 +21,7 @@ final class ProgressionStore {
 	
 	let health: any HealthDataProviding
 	private let context: ModelContext
+	private let quests: QuestStore
 	
 	private(set) var totalXP: Int = 0
 	private(set) var isSyncing: Bool = false
@@ -29,6 +30,7 @@ final class ProgressionStore {
 	private(set) var stats: [StatKey: Double] = [:]
 	private(set) var statResults: [StatKey: StatResult] = [:]
 	private(set) var vitAvailable = false
+	private(set) var questProgress: [UUID: QuestProgress] = [:]
 	
 	var level: Int {
 		LevelCurve.level(forTotal: totalXP)
@@ -41,6 +43,7 @@ final class ProgressionStore {
 	init(context: ModelContext, health: any HealthDataProviding) {
 		self.context = context
 		self.health = health
+		self.quests = QuestStore(context: context)
 		refresh()
 	}
 	
@@ -53,6 +56,14 @@ final class ProgressionStore {
 		
 		guard health.isAvailable else {
 			healthAccess = .unavailable
+			// without Health, quests are still issued and food quests can still close
+			do {
+				try reevaluate()
+				try context.save()
+			} catch {
+				context.rollback()
+				refresh()
+			}
 			return
 		}
 		healthAccess = await health.needsAuthorization() ? .needsRequest : .ready
@@ -126,7 +137,7 @@ final class ProgressionStore {
 	
 	// MARK: Evaluation
 	
-	/// Awards XP for closed nights and pillar days, recalculates Level, the stats and the rank, and writes the StatState cache
+	/// Awards XP for closed nights and pillar days, recalculates Level, the stats and the rank, writes the StatState cache, then issues and closes quests
 	func reevaluate() throws {
 		let ledger = try load()
 		let dayInputs = inputs(for: ledger)
@@ -146,11 +157,15 @@ final class ProgressionStore {
 		}
 		
 		ledger.profile?.setRank(RankEvaluator.rank(level: level, stats: stats, vitAvailable: vitAvailable))
+		
+		let standing = QuestGenerator.Standing(rank: ledger.profile?.rank, values: stats, peaks: statResults.mapValues(\.peak), vitAvailable: vitAvailable)
+		questProgress = try quests.update(for: standing)
 	}
 	
 	func refresh() {
 		guard let ledger = try? load() else { return }
 		apply(events: ledger.events, inputs: inputs(for: ledger))
+		questProgress = (try? quests.progress()) ?? [:]
 	}
 	
 	private struct Ledger {

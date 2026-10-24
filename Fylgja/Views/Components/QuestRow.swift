@@ -31,6 +31,7 @@ struct QuestRow: View {
 				Text(progress, format: .percent.precision(.fractionLength(0)))
 					.font(.caption2.monospaced())
 					.foregroundStyle(.secondary)
+					.contentTransition(.numericText())
 			}
 		}
 		.padding(.horizontal, 14)
@@ -39,6 +40,13 @@ struct QuestRow: View {
 		.accessibilityElement(children: .ignore)
 		.accessibilityLabel("\(title). \(stat.title).")
 		.accessibilityValue("\(detail). \(Int((progress * 100).rounded())) percent.")
+		.animation(.default, value: progress)
+	}
+}
+
+extension QuestRow {
+	init(_ display: QuestDisplay) {
+		self.init(title: display.quest.objective, detail: display.detail, stat: display.quest.targetStat, progress: display.fraction)
 	}
 }
 

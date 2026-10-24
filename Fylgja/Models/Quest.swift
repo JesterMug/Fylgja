@@ -10,6 +10,8 @@ import SwiftData
 
 enum QuestConditionKind: String, Codable {
 	case workout
+	case distance
+	case steps
 	case sleep
 	case mindful
 	case mealLogged
@@ -35,6 +37,8 @@ final class Quest {
 	private(set) var closedBySourceID: String?
 	var scheduledStart: Date?
 	var scheduledEnd: Date?
+	var order: Int = 0			// position in the day, the focus quest first
+	var reason: String = ""		// why the System issued it
 	
 	var targetStat: StatKey {
 		get { StatKey(rawValue: targetStatRaw) ?? .str }
@@ -61,6 +65,7 @@ final class Quest {
 		self.scheduledEnd = scheduledEnd
 	}
 	
+	/// A missed quest can still complete, because Health from a Watch can arrive after the deadline
 	func complete(by sourceID: String, at date: Date) -> Bool {
 		guard self.state == .issued else { return false }
 		self.stateRaw = QuestState.completed.rawValue
@@ -73,5 +78,22 @@ final class Quest {
 		guard self.state == .issued else { return false }
 		self.stateRaw = QuestState.missed.rawValue
 		return true
+	}
+}
+
+extension Quest {
+	convenience init(_ pick: QuestGenerator.Pick, order: Int, issuedFor: Date) {
+		self.init(issuedFor: issuedFor,
+				  objective: pick.template.objective,
+				  targetStat: pick.template.condition.stat,
+				  conditionKind: pick.template.condition.kind,
+				  conditionTarget: pick.template.condition.target,
+				  conditionWorkoutType: pick.template.condition.workoutType)
+		self.order = order
+		self.reason = pick.reason
+	}
+	
+	var condition: QuestCondition {
+		QuestCondition(kind: conditionKind, target: conditionTarget, stat: targetStat, workoutType: conditionWorkoutType)
 	}
 }

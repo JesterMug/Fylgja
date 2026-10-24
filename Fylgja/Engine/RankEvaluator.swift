@@ -133,7 +133,7 @@ extension RankEvaluator {
 		return Requirement(label: "\(amount) at \(Int(value))".uppercased(), spoken: "\(amount) statistics at \(Int(value))", met: reached >= count)
 	}
 	
-	private static func statsBelow(_ value: Double, needed: Int, stats: [StatKey: Double]) -> [StatKey] {
+	static func statsBelow(_ value: Double, needed: Int, stats: [StatKey: Double]) -> [StatKey] {
 		let highestFirst = StatKey.allCases.sorted { (stats[$0] ?? 0) > (stats[$1] ?? 0) }
 		return highestFirst.prefix(needed).filter { (stats[$0] ?? 0) < value }
 	}
